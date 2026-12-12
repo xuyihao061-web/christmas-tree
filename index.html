@@ -915,6 +915,7 @@ function enterScene(sx, sy, starPx) {
   const ndc = new THREE.Vector3(sx / innerWidth * 2 - 1, -(sy / innerHeight) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
   const burst = camera.position.clone().addScaledVector(ndc, -camera.position.z / ndc.z);
   const pxPerUnit = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * camera.position.z);
+  S.enteredAt = performance.now();
   restart(burst, starPx ? THREE.MathUtils.clamp(starPx / (0.64 * pxPerUnit), 0.15, 1) : 0.35); S.started = true;
   intro.classList.add('leaving'); document.body.classList.remove('pre');
   setTimeout(() => intro.classList.add('gone'), 1900);
@@ -957,7 +958,7 @@ const up = e => {
   down = null; S.dragging = false;
 };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-canvas.addEventListener('dblclick', () => setMode(S.mode === 'TREE' ? 'SCATTER' : 'TREE'));
+canvas.addEventListener('dblclick', () => { if (performance.now() - (S.enteredAt || 0) < 1200) return; setMode(S.mode === 'TREE' ? 'SCATTER' : 'TREE'); });   // 刚点完星星的那一下不算（双击星星时第二下会落到画布上）
 canvas.addEventListener('wheel', e => { e.preventDefault(); S.zoom = THREE.MathUtils.clamp(S.zoom * (1 + e.deltaY * 0.001), 0.55, 1.6); }, { passive: false });
 
 /* ───────────── 手势（握拳=聚合，张开=散开+转动，捏合=看照片）和教程 ───────────── */
