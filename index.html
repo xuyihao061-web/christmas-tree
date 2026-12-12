@@ -961,13 +961,14 @@ canvas.addEventListener('dblclick', () => setMode(S.mode === 'TREE' ? 'SCATTER' 
 canvas.addEventListener('wheel', e => { e.preventDefault(); S.zoom = THREE.MathUtils.clamp(S.zoom * (1 + e.deltaY * 0.001), 0.55, 1.6); }, { passive: false });
 
 /* ───────────── 手势（握拳=聚合，张开=散开+转动，捏合=看照片）和教程 ───────────── */
-const EMBEDDED = window.top !== window.self;                                             // 嵌在别的页面里拿不到摄像头
-const PHONE_FILE = MOBILE && /^(content|file):$/.test(location.protocol);                 // 手机上直接打开文件：浏览器不弹授权框，直接拒绝
-const CAN_CAM = !EMBEDDED && !PHONE_FILE && !!navigator.mediaDevices?.getUserMedia;
-if (PHONE_FILE) document.getElementById('camWarn').textContent = '你现在是在手机上直接打开这个文件。手机浏览器不允许本地文件使用摄像头，连授权框都不会弹，所以这里开不了手势。两个办法：在电脑上用 Chrome 打开这个文件；或者把它放到一个 https 网址上，再用手机打开那个网址。';
-else if (!EMBEDDED && !navigator.mediaDevices?.getUserMedia) document.getElementById('camWarn').textContent = '这个浏览器或这个打开方式不支持摄像头。请在电脑上用 Chrome 打开这个文件，或者把它放到 https 网址上再打开。';
+const EMBEDDED = window.top !== window.self;                                             // 嵌在别的页面里（比如 Claude）拿不到摄像头
+const LOCAL_FILE = /^(content|file):$/.test(location.protocol);                           // 直接打开的本地文件
+const PUBLIC_URL = 'https://xuyihao061-web.github.io/christmas-tree/';
+const CAN_CAM = !EMBEDDED && !!navigator.mediaDevices?.getUserMedia;                      // 只要浏览器提供了摄像头接口就去试，失败了再说明原因
+if (CAN_CAM && MOBILE && LOCAL_FILE) { const w = document.getElementById('camWarn'); w.textContent = '提示：手机上直接打开文件时，有的浏览器会不弹授权框就直接拒绝摄像头。可以先点「开启手势」试试；如果不行，用这个网址打开：' + PUBLIC_URL; }
+else if (!EMBEDDED && !navigator.mediaDevices?.getUserMedia) document.getElementById('camWarn').textContent = '这个浏览器或这个打开方式没有提供摄像头接口，开不了手势。请换 Chrome 或 Safari，用这个网址打开：' + PUBLIC_URL;
 const help = document.getElementById('help'), helpStart = document.getElementById('helpStart');
-document.getElementById('camWarn').hidden = CAN_CAM;
+document.getElementById('camWarn').hidden = CAN_CAM && !(MOBILE && LOCAL_FILE);
 function openHelp(offerStart) { helpStart.hidden = !(offerStart && CAN_CAM && !camStarted); help.classList.add('on'); document.getElementById('helpClose').focus(); }
 function closeHelp() { help.classList.remove('on'); }
 document.getElementById('btnHelp').onclick = () => openHelp(true);
@@ -980,16 +981,25 @@ helpStart.onclick = () => { closeHelp(); startGestures(); };
 async function startGestures() {
   if (camStarted) return; camStarted = true; btnCam.classList.add('on');
   const box = document.getElementById('cam'), status = document.getElementById('camStatus'), video = document.getElementById('webcam');
-  box.classList.add('on'); status.textContent = '正在加载手势模型…';
-  const fail = msg => { status.textContent = msg; camStarted = false; btnCam.classList.remove('on'); setTimeout(() => box.classList.remove('on'), 5000); };
+  box.classList.add('on');
+  const fail = msg => { status.textContent = msg; camStarted = false; btnCam.classList.remove('on'); setTimeout(() => box.classList.remove('on'), 12000); };
+  try { status.textContent = '正在请求摄像头…'; video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } }); }
+  catch (err) {
+    console.warn(err);
+    const n = err && err.name || 'Error', https = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const why = n === 'NotFoundError' || n === 'OverconstrainedError' ? '没有找到摄像头'
+      : n === 'NotReadableError' || n === 'AbortError' ? '摄像头被别的应用占用了，关掉那个应用再试'
+      : n === 'NotAllowedError' || n === 'SecurityError' ? (https ? '摄像头被拒绝了：在地址栏左边的网站设置里允许摄像头，再点一次' : '浏览器拒绝让本地文件用摄像头，请用网址打开：' + PUBLIC_URL)
+      : '摄像头打不开';
+    return fail(why + '（' + n + '）');
+  }
+  status.textContent = '正在加载手势模型…';
   let lm;
   try {
     const { FilesetResolver, HandLandmarker } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/vision_bundle.mjs');
     const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm');
     lm = await HandLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
-  } catch (err) { console.warn(err); return fail('手势模型加载失败（需要联网），鼠标仍可操作'); }
-  try { video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } } }); }
-  catch (err) { console.warn(err); return fail(/^https:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '摄像头被拒绝了：请在地址栏的网站设置里允许摄像头，再点一次' : '浏览器不给本地文件摄像头权限：请放到 https 网址上再打开'); }
+  } catch (err) { console.warn(err); video.srcObject?.getTracks().forEach(t => t.stop()); return fail('手势模型加载失败（需要联网），鼠标仍可操作'); }
   status.textContent = '把手举到镜头前';
   const LABEL = { TREE: '✊ 握拳 · 聚成树', SCATTER: '🖐 张开 · 星云', FOCUS: '🤏 捏合 · 看照片' };
   let last = -1, cand = null, streak = 0;
