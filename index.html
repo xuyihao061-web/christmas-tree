@@ -658,143 +658,6 @@ function buildLakeSparkles() {                      // 湖面上零星的冰晶�
   }
   const pts = new THREE.Points(b.geometry(), pointsMaterial({ swirl: 0, swarm: false, alpha: 0.5, dof: 0.2 })); pts.renderOrder = 2; pts.frustumCulled = false; scene.add(pts);
 }
-/* ───────────── 绕着树跑的粒子小鹿 ───────────── */
-// 步态是按真实的鹿“跳跃式奔跑”做的：后腿一起蹬地 → 腾空 → 前腿一起落地 → 再腾空。
-// 步子由跑过的距离驱动，着地的蹄子相对地面不动；腿用两节骨骼反向求解（前腿关节朝前弯，后腿关节朝后弯）。
-let deer = null;
-const DEER = {
-  SC: 1.55,                                   // 整体放大倍数
-  RX: 7.6, RZ: 7.3, OZ: 1.2,                  // 绕树的椭圆路线（往镜头这边偏一点，从礼物前面横穿时不会和礼物叠在一起）
-  W: 0.3,                                     // 平均角速度（约 21 秒一圈）
-  L: 1.1,                                     // 每个步伐周期前进的距离（小鹿自身尺度）
-  DUTY: 0.3,                                  // 每只蹄子着地占一个周期的比例
-  OFF: [0.47, 0.53, 0.0, 0.06],               // 四条腿的相位：前左、前右、后左、后右
-  HIP: [[0.3, 0.66, 0.09], [0.3, 0.66, -0.09], [-0.3, 0.68, 0.09], [-0.3, 0.68, -0.09]],
-  FOOT_X: [0.34, 0.34, -0.27, -0.27],         // 着地时蹄子的中点
-  L1: 0.37, L2: 0.37, C: [0, 0.72], NECK: [0.3, 0.8], TAIL: [-0.41, 0.82],
-};
-const SWING = {                               // 抬腿时蹄子的路线：[进度, 前后位置（以半步长为单位）, 离地高度]
-  front: [[0, -1, 0], [0.18, -1.7, 0.1], [0.5, -0.2, 0.24], [0.82, 2.3, 0.12], [1, 1, 0]],
-  hind:  [[0, -1, 0], [0.22, -2.6, 0.12], [0.58, -0.6, 0.2], [0.86, 1.7, 0.07], [1, 1, 0]],
-};
-function swingAt(keys, u, a, out) {          // 在关键点之间做 Catmull-Rom 平滑插值
-  let i = 0; while (i < keys.length - 2 && u > keys[i + 1][0]) i++;
-  const k0 = keys[Math.max(0, i - 1)], k1 = keys[i], k2 = keys[i + 1], k3 = keys[Math.min(keys.length - 1, i + 2)];
-  const t = (u - k1[0]) / (k2[0] - k1[0]), t2 = t * t, t3 = t2 * t;
-  const cr = (p0, p1, p2, p3) => 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
-  out[0] = cr(k0[1], k1[1], k2[1], k3[1]) * a; out[1] = Math.max(0, cr(k0[2], k1[2], k2[2], k3[2])); return out;
-}
-const ARC = (() => {                          // 椭圆的弧长表：把“跑过的角度”换算成“跑过的距离”
-  const N = 1024, t = new Float64Array(N + 1);
-  for (let i = 1; i <= N; i++) { const th = (i - 0.5) / N * Math.PI * 2; t[i] = t[i - 1] + Math.hypot(DEER.RX * Math.sin(th), DEER.RZ * Math.cos(th)) * Math.PI * 2 / N; }
-  return t;
-})();
-function arcLen(th) {
-  const r = th / (Math.PI * 2), lap = Math.floor(r), f = (r - lap) * 1024, i = Math.min(1023, Math.floor(f));
-  return lap * ARC[1024] + ARC[i] + (ARC[i + 1] - ARC[i]) * (f - i);
-}
-function buildDeer() {
-  const D = [], k = MOBILE ? 0.6 : 1;         // 每颗粒子：[部位, …]；部位 0=身体 5=头颈 6=尾巴 1..4=四条腿
-  const ell = (g, n, cx, cy, cz, rx, ry, rz, col) => { for (let i = 0; i < n * k; i++) { const u = R() * 2 - 1, a = R() * 6.2832, q = Math.sqrt(1 - u * u), f = 0.82 + 0.18 * Math.sqrt(R()); D.push([g, cx + rx * q * Math.cos(a) * f, cy + ry * u * f, cz + rz * q * Math.sin(a) * f, col]); } };
-  const seg = (g, n, a, b, r, col) => { for (let i = 0; i < n * k; i++) { const t = R(); D.push([g, a[0] + (b[0] - a[0]) * t + gs() * r, a[1] + (b[1] - a[1]) * t + gs() * r, a[2] + (b[2] - a[2]) * t + gs() * r, col]); } };
-  const W = [1.0, 0.9, 0.75], G = [1.0, 0.72, 0.32], HOOF = [0.9, 0.6, 0.35];
-  ell(0, 900, 0, 0.72, 0, 0.42, 0.18, 0.15, W);                 // 身体
-  ell(0, 120, 0.32, 0.67, 0, 0.12, 0.11, 0.11, W);              // 胸口
-  ell(0, 130, -0.3, 0.75, 0, 0.15, 0.14, 0.13, W);              // 臀部
-  seg(5, 240, [0.3, 0.8, 0], [0.48, 1.08, 0], 0.055, W);        // 脖子
-  ell(5, 260, 0.55, 1.12, 0, 0.13, 0.085, 0.075, W);            // 头
-  ell(5, 60, 0.68, 1.08, 0, 0.06, 0.045, 0.045, W);             // 鼻子
-  seg(5, 40, [0.5, 1.18, 0.05], [0.42, 1.27, 0.14], 0.012, W); seg(5, 40, [0.5, 1.18, -0.05], [0.42, 1.27, -0.14], 0.012, W);   // 耳朵
-  for (const sz of [1, -1]) {                                   // 鹿角：金色，分叉
-    seg(5, 110, [0.52, 1.2, 0.04 * sz], [0.4, 1.58, 0.17 * sz], 0.008, G);
-    seg(5, 45, [0.49, 1.34, 0.09 * sz], [0.62, 1.46, 0.12 * sz], 0.007, G);
-    seg(5, 45, [0.44, 1.47, 0.14 * sz], [0.56, 1.62, 0.17 * sz], 0.007, G);
-    seg(5, 35, [0.42, 1.52, 0.15 * sz], [0.3, 1.66, 0.24 * sz], 0.007, G);
-  }
-  ell(6, 50, -0.45, 0.83, 0, 0.05, 0.05, 0.04, W);              // 尾巴
-  for (let leg = 0; leg < 4; leg++) {
-    const thick = leg < 2 ? 0.022 : 0.03;                       // 后腿大腿更粗
-    for (let i = 0; i < 170 * k; i++) { const u = R(), r = thick * (1 - 0.55 * u); D.push([1 + leg, u, gs() * r, gs() * r, W]); }
-    for (let i = 0; i < 22 * k; i++) D.push([1 + leg, 1, gs() * 0.012, gs() * 0.012, HOOF]);   // 蹄子
-  }
-  const n = D.length, b = builder(n);
-  D.forEach(d => b.add(0, GROUND, 0, [0, GROUND + 1.2, 0], d[4].map(c => c * (0.55 + 0.75 * R())), R() < 0.05 ? 0.07 : 0.022 + R() * 0.012, 10.6 + R() * 1.0, 0.9));
-  const geo = b.geometry(), pts = addPoints(scene, geo, { swirl: 0, swarm: false, alpha: 0.62, reflect: true, dof: 0.06 }, 4);
-  pts.frustumCulled = false; if (pts.userData.mirror) pts.userData.mirror.frustumCulled = false;
-  // 蹄子落地时扬起的金粉
-  const TN = Math.floor(420 * k), tb = builder(TN);
-  for (let i = 0; i < TN; i++) tb.add(0, -99, 0, [0, -99, 0], [0, 0, 0], 0.03 + R() * 0.03, 0, 0.01);
-  const tgeo = tb.geometry(), tpts = new THREE.Points(tgeo, pointsMaterial({ swirl: 0, swarm: false, alpha: 0.6, dof: 0.06 }));
-  tpts.renderOrder = 4; tpts.frustumCulled = false; scene.add(tpts);
-  deer = { D, geo, tgeo, trail: Array.from({ length: TN }, () => ({ age: 9, x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0 })), ti: 0, down: [true, true, true, true], cw: [0, 0, 0] };
-}
-function updateDeer(dt) {
-  if (!deer) return;
-  const t = S.time, th = t * DEER.W + 0.35 * Math.sin(t * 0.13);          // 速度时快时慢
-  const cx = Math.cos(th) * DEER.RX, cz = DEER.OZ + Math.sin(th) * DEER.RZ;
-  const dx = -Math.sin(th) * DEER.RX, dz = Math.cos(th) * DEER.RZ, dl = Math.hypot(dx, dz), fx = dx / dl, fz = dz / dl, sx = -fz, sz = fx;
-  const phase = (arcLen(th) / DEER.SC / DEER.L) % 1, TAU = Math.PI * 2, DU = DEER.DUTY;
-  const legPh = DEER.OFF.map(o => (phase - o + 2) % 1);                   // 0..DUTY 着地，之后抬腿
-  // 身体：腾空时升高，后腿蹬地时抬头、前腿落地时低头，脊背在收腿时拱起、伸展时拉直
-  let support = 0;
-  legPh.forEach(p => { const q = p > 0.94 ? p - 1 : p; support += Math.max(0, Math.min(1, (q + 0.05) / 0.1, (DU + 0.05 - q) / 0.1)); });
-  const bob = 0.09 * (1 - Math.min(1, support / 2));
-  const pitch = 0.09 * Math.sin(TAU * (phase - 0.02)), flex = 0.1 * Math.cos(TAU * (phase - 0.95)), nod = 0.07 * Math.sin(TAU * (phase - 0.3));
-  const C = DEER.C, bend = x => pitch - flex * Math.max(-1, Math.min(1, x / 0.42));
-  const bodyT = (x, y, out) => { const a = bend(x), c = Math.cos(a), s = Math.sin(a), yy = y - C[1]; out[0] = x * c - yy * s; out[1] = x * s + yy * c + C[1] + bob; return out; };
-  const rot = (x, y, piv, a, base, out) => { const c = Math.cos(a), s = Math.sin(a), X = x - piv[0], Y = y - piv[1]; out[0] = base[0] + X * c - Y * s; out[1] = base[1] + X * s + Y * c; return out; };
-  const nb = bodyT(DEER.NECK[0], DEER.NECK[1], [0, 0]), tb = bodyT(DEER.TAIL[0], DEER.TAIL[1], [0, 0]);
-  const aH = 0.35 * bend(0.3) + nod, aT = bend(-0.42) + 0.45 * Math.max(0, Math.sin(TAU * 2 * phase));
-  // 转弯时身体朝圆心微微侧倾
-  const rs = Math.sin(0.07) * Math.sign(sx * -cx + sz * (DEER.OZ - cz) || 1), rc = Math.cos(0.07), SC = DEER.SC;
-  const toW = (x, y, z, arr, i) => { const zz = z + y * rs; arr[i] = cx + (fx * x + sx * zz) * SC; arr[i + 1] = GROUND + y * rc * SC; arr[i + 2] = cz + (fz * x + sz * zz) * SC; };
-  // 四条腿：先算蹄子该在哪，再反推膝关节
-  const a = DU * DEER.L / 2, sw = [0, 0], L1 = DEER.L1, L2 = DEER.L2;
-  const legs = DEER.HIP.map((hp, i) => {
-    const front = i < 2, H = bodyT(hp[0], hp[1], [0, 0]), p = legPh[i];
-    let tx, ty;
-    if (p < DU) { tx = DEER.FOOT_X[i] + a - 2 * a * (p / DU); ty = 0; }
-    else { swingAt(front ? SWING.front : SWING.hind, (p - DU) / (1 - DU), a, sw); tx = DEER.FOOT_X[i] + sw[0]; ty = sw[1]; }
-    const vx = tx - H[0], vy = ty - H[1], d = Math.max(0.05, Math.min(L1 + L2 - 0.002, Math.hypot(vx, vy))), base = Math.atan2(vy, vx);
-    const al = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))), ang = base + (front ? al : -al);
-    return [H, [H[0] + Math.cos(ang) * L1, H[1] + Math.sin(ang) * L1], [H[0] + Math.cos(base) * d, H[1] + Math.sin(base) * d], hp[2], p < DU];
-  });
-  const pos = deer.geo.attributes.position.array, org = deer.geo.attributes.aOrigin.array, tmp = [0, 0];
-  for (let i = 0, n = deer.D.length; i < n; i++) {
-    const d = deer.D[i]; let X, Y, Z = d[3];
-    if (d[0] === 0) { bodyT(d[1], d[2], tmp); X = tmp[0]; Y = tmp[1]; }
-    else if (d[0] === 5) { rot(d[1], d[2], DEER.NECK, aH, nb, tmp); X = tmp[0]; Y = tmp[1]; }
-    else if (d[0] === 6) { rot(d[1], d[2], DEER.TAIL, aT, tb, tmp); X = tmp[0]; Y = tmp[1]; }
-    else {
-      const L = legs[d[0] - 1], u = d[1], A = u < 0.5 ? L[0] : L[1], B = u < 0.5 ? L[1] : L[2], s2 = u < 0.5 ? u * 2 : u * 2 - 1;
-      X = A[0] + (B[0] - A[0]) * s2 + d[2]; Y = A[1] + (B[1] - A[1]) * s2; Z = L[3] + d[3];
-    }
-    toW(X, Y, Z, pos, i * 3);
-    org[i * 3] = cx; org[i * 3 + 1] = GROUND + 2.4; org[i * 3 + 2] = cz;    // 出现时从鹿头顶上一点聚过来
-  }
-  deer.geo.attributes.position.needsUpdate = true; deer.geo.attributes.aOrigin.needsUpdate = true;
-  deer.cw[0] = cx; deer.cw[1] = GROUND + 0.9 * SC; deer.cw[2] = cz;
-  // 蹄子落地的一瞬间扬起一小撮金粉
-  const tp = deer.tgeo.attributes.position.array, tc = deer.tgeo.attributes.aColor.array, on = S.T > 11.5 && S.scatter < 0.2, foot = [0, 0, 0];
-  legs.forEach((L, i) => {
-    if (on && L[4] && !deer.down[i]) {
-      toW(L[2][0], 0, L[3], foot, 0);
-      for (let j = 0; j < 7; j++) {
-        const q = deer.trail[deer.ti]; deer.ti = (deer.ti + 1) % deer.trail.length;
-        Object.assign(q, { age: 0, x: foot[0], y: GROUND + 0.02, z: foot[2], vx: gs() * 0.35 - fx * 0.3, vy: 0.3 + R() * 0.5, vz: gs() * 0.35 - fz * 0.3 });
-      }
-    }
-    deer.down[i] = L[4];
-  });
-  deer.trail.forEach((q, i) => {
-    q.age += dt; q.x += q.vx * dt; q.z += q.vz * dt; q.y = Math.max(GROUND, q.y + q.vy * dt); q.vy -= 0.9 * dt;
-    const f = Math.max(0, 1 - q.age / 1.3);
-    tp[i * 3] = q.x; tp[i * 3 + 1] = q.y; tp[i * 3 + 2] = q.z;
-    tc[i * 3] = 1.6 * f; tc[i * 3 + 1] = 1.2 * f; tc[i * 3 + 2] = 0.6 * f;
-  });
-  deer.tgeo.attributes.position.needsUpdate = true; deer.tgeo.attributes.aColor.needsUpdate = true;
-}
-
 let greeting = null;
 async function buildGreeting() {
   try { await Promise.race([document.fonts.load('170px "Great Vibes"'), new Promise(r => setTimeout(r, 3500))]); } catch {}
@@ -926,7 +789,7 @@ const pool = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), poolMat); pool.rota
 /* ───────────── 状态 ───────────── */
 const S = { started: false, mode: 'TREE', T: 0, time: 0, paused: false, scatter: 0, focus: null, zoom: 1, camDist: 24,
             rotY: 0, rotX: 0, velY: 0, dragging: false, hand: { on: false, x: 0, y: 0 } };
-buildTree(); buildStar(); buildSnow(); buildLakeSparkles(); buildGreeting(); buildDeer();
+buildTree(); buildStar(); buildSnow(); buildLakeSparkles(); buildGreeting();
 const PRELOAD = [];                // 公开版：不内嵌照片，访客可以点「挂上照片」放自己的                // 默认挂在树上的照片（已压缩内嵌在文件里）
 
 /* ───────────── 照片 ───────────── */
@@ -1174,10 +1037,10 @@ function frame(dt) {
   }
   treeGroup.rotation.set(S.rotX, S.rotY, 0);
   const push = 1 + 0.10 * (1 - THREE.MathUtils.smoothstep(S.T, 0, 9));          // 开场镜头慢慢推近
-  const ly = lookY + (S.camY || 0); camera.position.set(0, ly, S.camDist * S.zoom * push); camera.lookAt(0, ly, 0);
+  camera.position.set(0, lookY, S.camDist * S.zoom * push); camera.lookAt(0, lookY, 0);
   shared.uFocus.value = camera.position.z;
   camera.updateMatrixWorld(); treeGroup.updateMatrixWorld();
-  updateStarFlight(); updateDeer(dt);
+  updateStarFlight();
   updatePhotos(dt); updateCode(S.T);
   composer.render();
 }
@@ -1190,7 +1053,7 @@ function tick(now) {
 }
 frame(0);                                    // 先画一帧，把着色器编译好
 requestAnimationFrame(tick);
-window.__noel = { S, deerAt() { const v = new THREE.Vector3(...deer.cw).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, stop() { running = false; }, setStep, enter(x, y) { enterScene(x ?? innerWidth / 2, y ?? innerHeight / 2); },
+window.__noel = { S, stop() { running = false; }, setStep, enter(x, y) { enterScene(x ?? innerWidth / 2, y ?? innerHeight / 2); },
   at(T, mode) { S.T = T; if (mode) { S.mode = mode; S.scatter = mode === 'TREE' ? 0 : 1; } S.paused = true; frame(0.016); S.paused = false; }, addPhoto, focusRandom };
 </script>
 </body>
