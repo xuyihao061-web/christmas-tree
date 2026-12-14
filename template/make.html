@@ -8,63 +8,77 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ma-shan-zheng@5.3.2/chinese-simplified-400.css">
 <style>
-:root{--bg:#0a0710;--panel:#140d1a;--ink:#f5ecdc;--dim:#a99b8d;--gold:#f1c878;--line:#ffffff1f}
+:root{--bg:#0a0710;--tint:#2a0c27;--ink:#f6eddc;--dim:#b3a493;--gold:#f3cd80;--gold2:#d9a24a;--line:#ffffff1a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+html,body{margin:0;min-height:100%;color:var(--ink);font:15px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:var(--bg)}
+body{background:radial-gradient(120% 90% at 70% 30%,var(--tint),var(--bg) 70%) fixed;transition:background 1.2s}
 button,input,textarea{font:inherit;color:inherit}
+#sky,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{z-index:0}#fx{z-index:50}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <style>
-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);height:100dvh}
-#pv{position:relative;background:#05030a;overflow:hidden}
+main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);height:100dvh}
+#pv{position:relative;overflow:hidden}
 #pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#busy{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#07040cd9;color:var(--gold);letter-spacing:.08em}
-#busy[hidden]{display:none}
-#busy span{font:600 44px/1 "Helvetica Neue",Arial,sans-serif}
-aside{display:flex;flex-direction:column;border-left:1px solid var(--line);background:radial-gradient(130% 50% at 100% 0,#3a0f2c33,transparent 70%)}
-#form{flex:1;overflow:auto;padding:28px clamp(20px,3vw,36px) 24px}
-.eyebrow{margin:0;font:400 26px/1 "Great Vibes",cursive;color:var(--gold);text-shadow:0 0 14px #f1c87866}
-h1{margin:4px 0 18px;font:400 38px/1.15 "Ma Shan Zheng","Kaiti SC","STKaiti",serif;letter-spacing:.05em}
-html.latin h1{font:400 42px/1.1 "Great Vibes",cursive;letter-spacing:0;color:var(--gold);text-shadow:0 0 16px #f1c87866}
+#pv::after{content:"";position:absolute;inset:0 0 0 auto;width:140px;background:linear-gradient(90deg,transparent,var(--bg));pointer-events:none;opacity:.85}
+#busy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#07040cc4;color:var(--gold);letter-spacing:.12em;font-size:14px}
+#ring{width:120px;height:120px;filter:drop-shadow(0 0 10px #f3cd8099)}
+#ring circle{fill:none;stroke-width:3}
+#ring .bgc{stroke:#ffffff1c}#ring .fgc{stroke:var(--gold);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .2s}
+#ring text{fill:var(--gold);font:600 22px "Helvetica Neue",Arial,sans-serif;letter-spacing:0}
+aside{display:flex;flex-direction:column}
+#form{flex:1;overflow:auto;padding:34px clamp(22px,3vw,40px) 24px;scrollbar-width:thin}
+.eyebrow{margin:0;font:400 26px/1 "Great Vibes",cursive;color:var(--gold);text-shadow:0 0 14px #f3cd8077}
+h1{margin:6px 0 26px;font:400 40px/1.15 "Ma Shan Zheng","Kaiti SC","STKaiti",serif;letter-spacing:.05em;text-shadow:0 0 18px #ffffff22;animation:shine 6s ease-in-out infinite}
+html.latin h1{font:400 44px/1.08 "Great Vibes",cursive;letter-spacing:0;color:var(--gold)}
 html.latin .eyebrow{display:none}
 html.ja h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:30px;letter-spacing:.04em}
 html.ko h1{font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-size:30px;letter-spacing:0}
-.f{margin-bottom:18px}
-label{display:block;margin-bottom:2px;font-size:12px;color:var(--dim);letter-spacing:.06em}
-input,textarea{display:block;width:100%;background:transparent;border:0;border-bottom:1px solid #ffffff38;font-size:17px;padding:7px 0;outline:none;resize:none;line-height:1.5;transition:border-color .3s}
-input::placeholder,textarea::placeholder{color:#ffffff3d}
-input:focus,textarea:focus{border-color:var(--gold)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chips button{min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #ffffff26;background:transparent;cursor:pointer;font-size:13px;color:var(--dim);transition:all .25s}
-.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
-.dots{display:flex;gap:2px;margin-left:-8px}
+@keyframes shine{50%{text-shadow:0 0 26px #f3cd8066,0 0 2px #fff8}}
+.f{margin-bottom:22px}
+label{display:block;margin-bottom:2px;font-size:12px;color:var(--gold);opacity:.75;letter-spacing:.14em}
+input,textarea{display:block;width:100%;border:0;border-bottom:1px solid #ffffff2e;font-size:17px;padding:8px 0;outline:none;resize:none;line-height:1.5;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent) center bottom/0% 1px no-repeat;transition:background-size .5s,box-shadow .5s}
+input::placeholder,textarea::placeholder{color:#ffffff38}
+input:focus,textarea:focus{background-size:100% 1px;box-shadow:0 10px 14px -12px #f3cd80aa}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:32px;padding:0 13px;border-radius:16px;border:1px solid #ffffff22;background:#ffffff06;cursor:pointer;font-size:13px;color:var(--dim);transition:all .3s}
+.chips button:hover{color:var(--ink);border-color:#ffffff44}
+.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#f3cd800f;box-shadow:0 0 12px #f3cd8033}
+.dots{display:flex;gap:2px;margin-left:-9px}
 .dots button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%}
-.dots i{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);transition:transform .3s}
-.dots button[aria-pressed=true] i{transform:scale(1.25);box-shadow:0 0 14px var(--c),0 0 0 2px #fff}
-.dots .mix{background:linear-gradient(135deg,#ff4fa3 50%,#22e07c 50%);box-shadow:0 0 10px #ff4fa3}
-button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#bar{display:flex;gap:10px;padding:14px clamp(20px,3vw,36px) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0c0812f2}
-.btn{min-height:50px;padding:0 18px;border-radius:25px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;font-size:16px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:box-shadow .25s,opacity .25s}
-.btn.pri{background:var(--gold);color:#1b1020;box-shadow:0 0 0 #f1c87800;animation:glow 2.8s ease-in-out infinite}
+.dots i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--c) 45%);box-shadow:0 0 12px var(--c);transition:transform .35s}
+.dots button:hover i{transform:scale(1.15)}
+.dots button[aria-pressed=true] i{transform:scale(1.35);box-shadow:0 0 18px var(--c),0 0 0 2px #fff9}
+.dots .mix{background:radial-gradient(circle at 35% 30%,#fff 0 12%,transparent 30%),linear-gradient(135deg,#ff4fa3 50%,#22e07c 50%);box-shadow:0 0 12px #ff4fa3}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#bar{display:flex;gap:12px;padding:16px clamp(22px,3vw,40px) calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 40%)}
+.btn{position:relative;overflow:hidden;min-height:52px;padding:0 18px;border-radius:26px;border:1px solid #f3cd8088;background:#f3cd8008;color:var(--gold);cursor:pointer;font-size:16px;font-weight:600;letter-spacing:.04em;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:box-shadow .3s,transform .15s,opacity .3s}
+.btn:hover{box-shadow:0 0 22px #f3cd8055}
+.btn:active{transform:scale(.97)}
+.btn.pri{border:0;color:#2a1608;background:linear-gradient(135deg,#ffe9b8,var(--gold) 45%,var(--gold2));box-shadow:0 0 18px #f3cd8055,inset 0 1px 0 #fff8}
+.btn.pri::after{content:"";position:absolute;inset:-40% auto -40% -30%;width:30%;background:linear-gradient(90deg,transparent,#ffffffaa,transparent);transform:skewX(-20deg);animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-30%}100%{left:130%}}
 #bar .btn{flex:1}
-.btn:hover{box-shadow:0 0 20px #f1c87866}
-.btn[disabled]{opacity:.55;cursor:default;animation:none}
-@keyframes glow{50%{box-shadow:0 0 22px #f1c87877}}
-#tip{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:min(88vw,420px);margin:0;padding:9px 16px;border-radius:20px;background:#1d1425f2;border:1px solid var(--line);color:var(--ink);font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:20}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn[disabled]::after{display:none}
+#tip{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:min(88vw,420px);margin:0;padding:10px 18px;border-radius:22px;background:#1b1222ee;box-shadow:0 0 0 1px #f3cd8033,0 10px 30px #0008;color:var(--ink);font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:60}
 #tip.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:820px){
   main{grid-template-columns:1fr;height:auto}
-  #pv{height:54vh;min-height:340px}
-  aside{border-left:0}
-  #form{padding-bottom:110px}
-  #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;backdrop-filter:blur(8px)}
+  #pv{height:56vh;min-height:340px}
+  #pv::after{inset:auto 0 0 0;width:auto;height:90px;background:linear-gradient(180deg,transparent,var(--bg))}
+  #form{padding-top:8px;padding-bottom:120px}
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:10}
 }
 </style>
 <main>
-  <section id="pv" aria-label="preview"><iframe title="Christmas tree preview" allow="camera"></iframe><div id="busy" hidden><b data-i="busy"></b><span id="busyp">0%</span></div></section>
+  <section id="pv" aria-label="preview"><iframe title="Christmas tree preview" allow="camera"></iframe><div id="busy" hidden><svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fgc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/><text id="busyp" x="60" y="68" text-anchor="middle">0%</text></svg><b data-i="busy"></b></div></section>
   <aside>
     <div id="form">
       <p class="eyebrow">Merry Christmas</p>
@@ -97,21 +111,24 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 </main>
 
 <style>
-dialog{border:0;padding:0;background:transparent;color:var(--ink);width:min(420px,94vw);max-height:92dvh}
-dialog::backdrop{background:#05030ab8;backdrop-filter:blur(4px)}
-.sheet{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 22px 22px;box-shadow:0 24px 70px #000b;text-align:center;overflow:auto;max-height:92dvh}
+dialog{border:0;padding:0;background:transparent;color:var(--ink);width:min(420px,94vw);max-height:92dvh;overflow:visible}
+dialog::backdrop{background:#05030aa8;backdrop-filter:blur(6px)}
+dialog[open] .sheet{animation:rise .45s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+.sheet{position:relative;border-radius:24px;padding:30px 22px 22px;text-align:center;overflow:auto;max-height:92dvh;
+  background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--tint) 85%,#fff 4%),#0d0812 75%);box-shadow:0 0 0 1px #f3cd8026,0 30px 80px #000c,inset 0 1px 0 #f3cd8040}
 .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--dim);font-size:26px;line-height:1;cursor:pointer;border-radius:50%}
-#qr{width:200px;margin:4px auto 12px}
-#qr svg{display:block;width:100%;height:auto;border-radius:12px}
-#url{margin:0 0 16px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qr{width:204px;margin:4px auto 14px;padding:10px;border-radius:18px;background:#f8f0e0;box-shadow:0 0 0 1px #f3cd8066,0 0 34px #f3cd8055}
+#qr svg{display:block;width:100%;height:auto}
+#url{margin:0 0 16px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
 .sheet .row{display:flex;gap:10px;margin-top:10px}
 .sheet .row .btn{flex:1}
-.sheet .sm{min-height:44px;font-size:14px;font-weight:500;border-color:#ffffff33;color:var(--ink)}
-#vprev{display:block;width:min(220px,52vw);aspect-ratio:9/16;margin:0 auto 6px;border-radius:12px;background:#000}
+.sheet .sm{min-height:44px;font-size:14px;font-weight:500;border-color:#ffffff2a;color:var(--ink);background:#ffffff06}
+#vprev{display:block;width:min(220px,52vw);aspect-ratio:9/16;margin:0 auto 8px;border-radius:14px;background:#000;box-shadow:0 0 0 1px #f3cd8044,0 0 30px #f3cd8033}
 #unlock{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #unlock input{flex:1 1 120px;font-size:16px;text-align:center}
 #left{margin:10px 0 0;font-size:13px;color:var(--dim)}
-@media (max-width:820px){dialog{width:100vw;max-width:100vw;margin:auto 0 0}.sheet{border-radius:20px 20px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
+@media (max-width:820px){dialog{width:100vw;max-width:100vw;margin:auto 0 0}.sheet{border-radius:24px 24px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
 </style>
 <dialog id="sendDlg" aria-labelledby="sendT">
   <div class="sheet">
@@ -138,10 +155,59 @@ dialog::backdrop{background:#05030ab8;backdrop-filter:blur(4px)}
   </div>
 </dialog>
 <p id="tip" role="status"></p>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <script type="module">
 {
   const $ = s => document.querySelector(s);
+
+  // ---- the same night sky as the tree: drifting snow in the tree's colours, and sparks where you tap ----
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sky = $('#sky'), fx = $('#fx'), sg = sky.getContext('2d'), fg = fx.getContext('2d');
+  const COLS = ['255,150,205', '130,240,180', '255,222,150', '255,246,236'];
+  let VW = 0, VH = 0, flakes = [], sparks = [];
+  function sizeSky() {
+    const d = Math.min(devicePixelRatio || 1, 2); VW = innerWidth; VH = innerHeight;
+    for (const [c, g] of [[sky, sg], [fx, fg]]) { c.width = VW * d; c.height = VH * d; g.setTransform(d, 0, 0, d, 0, 0); }
+    const n = Math.round(Math.min(160, VW * VH / 9000));
+    flakes = Array.from({ length: n }, () => ({ x: Math.random() * VW, y: Math.random() * VH, r: .5 + Math.random() * 1.5, v: 5 + Math.random() * 15, w: Math.random() * 6.3, c: COLS[Math.random() * 4 | 0], a: .2 + Math.random() * .55, s: 1 + Math.random() * 3 }));
+  }
+  sizeSky(); addEventListener('resize', sizeSky);
+  function burst(x, y, col = '243,205,128', n = 22) {
+    if (reduce) return;
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life: .5 + Math.random() * .5, t: 0, r: .8 + Math.random() * 1.6, c: Math.random() < .3 ? '255,250,240' : col }); }
+  }
+  let last = performance.now();
+  (function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    sg.clearRect(0, 0, VW, VH); sg.globalCompositeOperation = 'lighter';
+    for (const f of flakes) {
+      if (!reduce) { f.y += f.v * dt; f.x += Math.sin(now / 2000 + f.w) * .15; if (f.y > VH + 4) { f.y = -4; f.x = Math.random() * VW; } }
+      const a = f.a * (.6 + .4 * Math.sin(now / 1000 * f.s + f.w));
+      sg.fillStyle = `rgba(${f.c},${a * .18})`; sg.beginPath(); sg.arc(f.x, f.y, f.r * 3.2, 0, 6.283); sg.fill();
+      sg.fillStyle = `rgba(${f.c},${a})`; sg.beginPath(); sg.arc(f.x, f.y, f.r, 0, 6.283); sg.fill();
+    }
+    fg.clearRect(0, 0, VW, VH);
+    if (sparks.length) {
+      fg.globalCompositeOperation = 'lighter';
+      sparks = sparks.filter(p => (p.t += dt) < p.life);
+      for (const p of sparks) {
+        p.vx *= .93; p.vy = p.vy * .93 + 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        const k = 1 - p.t / p.life;
+        fg.fillStyle = `rgba(${p.c},${k * .25})`; fg.beginPath(); fg.arc(p.x, p.y, p.r * 3, 0, 6.283); fg.fill();
+        fg.fillStyle = `rgba(${p.c},${k})`; fg.beginPath(); fg.arc(p.x, p.y, p.r, 0, 6.283); fg.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  })(last);
+  const hexRgb = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; };
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.btn, .chips button, .dots button');
+    if (!b) return;
+    const i = b.querySelector('i'), c = i && getComputedStyle(i).getPropertyValue('--c').trim();
+    burst(e.clientX, e.clientY, c && c.startsWith('#') ? hexRgb(c) : i ? '255,170,215' : '243,205,128', b.classList.contains('pri') ? 30 : 18);
+  });
+  const TINT = { mix: '#2a0c27', pink: '#3a0d27', gold: '#33200a', ice: '#0a2240', green: '#08301a' };
   // ---- language: follows the phone / browser, ?lang= overrides ----
   const LANGS = ['zh', 'zh-Hant', 'en', 'it', 'es', 'fr', 'de', 'pt', 'ja', 'ko'];
   const LANG = (() => {
@@ -236,7 +302,7 @@ dialog::backdrop{background:#05030ab8;backdrop-filter:blur(4px)}
     fn(b.dataset[attr]); update();
   }));
   pick('#presets', 'p', k => { st.msg = msgEl.value = DEF[k]; });
-  pick('#colors', 'c', c => { st.c = c; });
+  pick('#colors', 'c', c => { st.c = c; document.documentElement.style.setProperty('--tint', TINT[c]); });
   pick('#fonts', 'f', f => { st.font = f; });
 
   // small toast
@@ -308,7 +374,7 @@ dialog::backdrop{background:#05030ab8;backdrop-filter:blur(4px)}
     else tip(T.tBadCode);
   });
   const expBtn = $('#exp');
-  const setPct = p => { const v = Math.round(p * 100) + '%'; $('#busyp').textContent = v; expBtn.textContent = T.generating.replace('…', '') + ' ' + v; };
+  const setPct = p => { const v = Math.round(p * 100) + '%'; $('#busyp').textContent = v; $('#ring .fgc').style.strokeDashoffset = 326.7 * (1 - p); expBtn.textContent = T.generating.replace('…', '') + ' ' + v; };
   const endBusy = () => { busy = false; $('#busy').hidden = true; expBtn.disabled = false; expBtn.textContent = T.gen; };
   expBtn.addEventListener('click', () => {
     if (busy) return;
@@ -330,7 +396,7 @@ dialog::backdrop{background:#05030ab8;backdrop-filter:blur(4px)}
       const v = $('#vprev'); v.src = vurl;
       $('#vdl').href = vurl;
       $('#vshare').hidden = !(navigator.canShare && navigator.canShare({ files: [vfile] }));
-      open($('#vidDlg')); v.play().catch(() => {});
+      open($('#vidDlg')); v.play().catch(() => {}); burst(VW / 2, VH * .45, '243,205,128', 60);
     }
   });
   $('#vshare').addEventListener('click', () => navigator.share({ files: [vfile], title: 'Merry Christmas' }).catch(() => {}));
