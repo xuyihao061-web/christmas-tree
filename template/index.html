@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>圣诞树 Merry Christmas</title>
+<meta name="claude:search" content="An animated 3D particle Christmas tree that gathers itself from swirling pink and green particles into fir branches wrapped by a spiral of light, crowned by a flaring star, with fireworks, falling snow and a sparkling Merry Christmas message made of stardust. Drag to spin the tree, tap the sky to launch fireworks, and switch between pink, gold, ice-blue and green. Like the viral code Christmas tree HTML pages.">
+<style>
+html,body{margin:0;height:100%;background:#05030a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;top:12px;right:10px;display:flex;align-items:center;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#ui.on{opacity:.6;pointer-events:auto}
+#ui button{width:36px;height:40px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+#ui button:focus-visible{outline:1px solid #fff8;border-radius:50%}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);transition:transform .35s,box-shadow .35s}
+button[aria-pressed=true] .dot{transform:scale(1.5);box-shadow:0 0 12px var(--c),0 0 0 1.5px #ffffffc0}
+#ui svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 0 4px #fffa)}
+.dot.mix{background:linear-gradient(135deg,#ff4fa3 50%,#22e07c 50%);box-shadow:0 0 8px #ff4fa3,0 0 8px #22e07c}
+#cam{position:fixed;right:12px;bottom:14px;width:clamp(110px,16vw,170px);border-radius:8px;overflow:hidden;display:none;background:#000;box-shadow:0 0 18px #0008;border:1px solid #ffffff22}
+#cam.on{display:block}
+#cam video{display:block;width:100%;transform:scaleX(-1);opacity:.7}
+#cam p{margin:0;padding:5px 8px;font:11px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.1em;color:#fff;background:#05030acc}
+#toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);max-width:min(86vw,420px);padding:10px 14px;border-radius:10px;background:#0b0610e0;border:1px solid #ffffff22;color:#fff;font:13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center}
+#toast.on{opacity:1}
+#code{position:fixed;left:0;top:0;bottom:0;width:min(42vw,580px);pointer-events:none;font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d4c9e2;opacity:.46;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent);mask-image:linear-gradient(90deg,#000 60%,transparent);overflow:hidden;transition:opacity .8s}
+#code.off{opacity:0}
+#code .bar{height:28px;display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid #ffffff1a;color:#a89bb8;font-size:10px}
+#code .bar b{width:7px;height:7px;border-radius:50%;background:#ffffff30}
+#code .bar span{margin-left:8px;padding:3px 10px;border-radius:4px 4px 0 0;background:#ffffff12}
+#lines{position:absolute;left:0;right:0;top:34px;bottom:0;overflow:hidden}
+#lines div{white-space:pre;overflow:hidden;height:1.6em}
+#lines i{font-style:normal;color:#615672;display:inline-block;width:3.4em;text-align:right;margin-right:1.2em}
+#lines .k{color:#ff7ab8}#lines .s{color:#7dffb0}#lines .n{color:#ffd27a}#lines .c{color:#75698a}#lines .f{color:#9fd4ff}
+#lines .cur{display:inline-block;width:6px;height:1.1em;background:#ffd98a;vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@media (max-aspect-ratio:1/1){#code{width:66vw;font-size:9px;opacity:.3}}
+#msg{position:fixed;inset:0;display:grid;place-items:center;color:#ffffff70;font:13px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.5em;pointer-events:none;transition:opacity 1s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="msg"><i style="width:6px;height:6px;border-radius:50%;background:#ffd98a;box-shadow:0 0 12px #ffd98a"></i></div>
+<canvas id="c"></canvas>
+<div id="code" aria-hidden="true"><div class="bar"><b></b><b></b><b></b><span>christmas-tree.html</span></div><div id="lines"></div></div>
+<div id="ui">
+  <button data-t="mix" aria-label="粉绿" aria-pressed="false"><i class="dot mix"></i></button>
+  <button data-t="pink" aria-label="粉色" aria-pressed="false"><i class="dot" style="--c:#ff5fae"></i></button>
+  <button data-t="gold" aria-label="金色" aria-pressed="false"><i class="dot" style="--c:#ffc24a"></i></button>
+  <button data-t="ice" aria-label="冰蓝" aria-pressed="false"><i class="dot" style="--c:#6cc6ff"></i></button>
+  <button data-t="green" aria-label="翠绿" aria-pressed="false"><i class="dot" style="--c:#3df09a"></i></button>
+  <button id="codeBtn" aria-label="代码"><svg viewBox="0 0 24 24"><path d="M8 7 3 12l5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 5-3 14"/></svg></button>
+  <button id="hand" aria-label="手势控制"><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M8 11.5 6.6 10a1.6 1.6 0 0 0-2.4 2.1l3.3 4.6A7 7 0 0 0 13.2 20h.6a5 5 0 0 0 5-5V8.5a1.5 1.5 0 0 0-3 0"/></svg></button>
+  <button id="replay" aria-label="重播"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg></button>
+</div>
+<div id="cam"><video id="webcam" autoplay playsinline muted></video><p id="camStatus">正在打开摄像头</p></div>
+<div id="toast" role="status"></div>
+<script>
+setTimeout(()=>{const m=document.getElementById('msg');if(m&&!window.__started)m.textContent='需要联网加载 · 请刷新重试'},15000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const TAU = Math.PI * 2;
+const qs = new URLSearchParams(location.search);
+const TEST = qs.has('test');
+let seed = 1224;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const R = Math.random;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeSine = t => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+
+/* ---------- themes ---------- */
+const THEMES = {
+  mix:   { c: ['#ff3f9e', '#1fe07a', '#fff2f8', '#ffcf86'], bg: '#2a0c27', css: '#ff4fa3' },
+  pink:{ c: ['#ff3f9e', '#ffa3d1', '#fff0f8', '#ffc98a'], bg: '#3a0d27', css: '#ff4fa3' },
+  gold:  { c: ['#ffa526', '#ffdc96', '#fff8ea', '#ff6a3d'], bg: '#33200a', css: '#ffb43c' },
+  ice:   { c: ['#2f9dff', '#9edcff', '#f0faff', '#c6a2ff'], bg: '#0a2240', css: '#4fb6ff' },
+  green: { c: ['#16d977', '#9effcb', '#f2fff7', '#ffd36a'], bg: '#08301a', css: '#2fe58a' },
+};
+let themeName = THEMES[qs.get('c')] ? qs.get('c') : 'mix';
+
+/* ---------- renderer ---------- */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: TEST });
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
+scene.add(camera);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .8, .45, .16);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* shared uniforms */
+const U = {
+  uTime: { value: 0 }, uScale: { value: 800 },
+  uC0: { value: new THREE.Color() }, uC1: { value: new THREE.Color() },
+  uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() },
+  uRun: { value: [new THREE.Vector3(-9, 0, 0), new THREE.Vector3(-9, 0, 0), new THREE.Vector3(-9, 0, 0)] },
+};
+const palTarget = [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()];
+const bgTint = new THREE.Color(), bgTarget = new THREE.Color();
+function setTheme(name, instant) {
+  themeName = name;
+  const t = THEMES[name];
+  t.c.forEach((h, i) => palTarget[i].set(h));
+  bgTarget.set(t.bg);
+  if (instant) { ['uC0', 'uC1', 'uC2', 'uC3'].forEach((k, i) => U[k].value.copy(palTarget[i])); bgTint.copy(bgTarget); }
+  document.documentElement.style.setProperty('--g', t.css);
+  document.querySelectorAll('#ui [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === name));
+}
+
+/* ---------- shaders ---------- */
+const PT_VS = `
+uniform float uTime,uScale,uProgress,uOpacity,uHeadW,uMorph,uSqueeze,uGY,uGS;
+uniform vec3 uC0,uC1,uC2,uC3;
+uniform vec3 uRun[3];
+attribute float aSize,aT,aSlot,aBr,aRand,aTw,aSpark;
+attribute vec2 aRF;
+attribute vec4 aGal;
+attribute float aFly;
+varying vec3 vCol; varying float vA; varying float vSpark;
+vec3 pal(float s){return s<.5?uC0:(s<1.5?uC1:(s<2.5?uC2:uC3));}
+void main(){
+  float d=uProgress-aT;
+  float sc=smoothstep(aRand*.4,aRand*.4+.6,uMorph);
+  float arr=aFly>.5?smoothstep(-.16,0.,d):1.;
+  float vis=max(aFly>.5?smoothstep(-.2,-.15,d):smoothstep(0.,.003,d),sc);
+  float head=exp(-d*d/(uHeadW*uHeadW))*smoothstep(0.,.003,d)*(1.-sc)*(1.-aFly);
+  float run=0.;
+  for(int k=0;k<3;k++){
+    vec3 r=uRun[k];
+    float same=1.-step(.5,abs(aRF.x-r.x));
+    float df=fract(aRF.y-r.y+.5)-.5;
+    float g=df<0.?exp(df*55.):exp(-df*df*30000.);
+    run+=same*g*r.z;
+  }
+  float hl=clamp(head+run*(1.-sc),0.,1.5);
+  float tw=.5+.5*sin(uTime*(1.3+aRand*3.7)+aRand*61.);
+  tw=mix(1.,tw*tw*1.6+.1,aTw);
+  vec3 tp=position;
+  if(arr<1.){float e=1.-pow(1.-arr,3.);float an=(1.-e)*(2.6+aRand*1.8),cs=cos(an),sn=sin(an);
+    tp.xz=mat2(cs,-sn,sn,cs)*(tp.xz*mix(2.3+aRand*1.4,1.,e));tp.y-=(1.-e)*(1.2+aRand*2.2);}
+  tp.xz*=1.-.18*uSqueeze;
+  float gr=aGal.x*uGS,ang=aGal.y-uTime*.12;
+  vec3 gp=vec3(cos(ang)*gr,uGY+aGal.z*uGS+.1*sin(uTime*.6+aRand*30.),sin(ang)*gr);
+  vec3 p=mix(tp,gp,sc);
+  float tws=sc*(1.-sc)*2.4,tc=cos(tws),tn=sin(tws);
+  p.xz=mat2(tc,-tn,tn,tc)*p.xz;
+  p.y+=sin(sc*3.1416)*(aRand-.35)*1.6;
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  gl_Position=projectionMatrix*mv;
+  float ps=aSize*(1.+aSpark*2.2)*(1.+hl*.9)*mix(1.,.85,sc)*uScale/-mv.z;
+  float shrink=clamp(ps/1.4,0.,1.);
+  gl_PointSize=max(ps,1.4);
+  vCol=pal(aSlot)*aBr*(1.+hl*.9+uSqueeze*.5+(1.-arr)*1.2)+uC2*hl*.45;
+  vec3 gc=pal(aGal.w);
+  gc=mix(gc,mix(uC3,uC2,.5),smoothstep(2.6,.3,aGal.x)*.85);
+  gc=mix(gc,uC2,step(.92,fract(aRand*13.))*.8);
+  float wave=.8+.45*pow(.5+.5*sin(aGal.x*.9-ang*2.-uTime*.8),3.);
+  vCol=mix(vCol,gc*(.55+.5*aBr)*.8*wave,sc);
+  vA=vis*tw*uOpacity*shrink*shrink;
+  vSpark=aSpark;
+}`;
+const PT_FS = `
+varying vec3 vCol; varying float vA; varying float vSpark;
+void main(){
+  vec2 c=gl_PointCoord-.5;
+  float r=length(c)*2.;
+  float k=1.+vSpark*2.2;
+  float rr=r*k;
+  float a=exp(-rr*rr*4.5)+exp(-rr*rr*30.)*.6;
+  float cr=vSpark*(exp(-abs(c.x)*70.)+exp(-abs(c.y)*70.))*max(0.,1.-r)*1.2;
+  a+=cr;
+  if(a<.004)discard;
+  gl_FragColor=vec4(vCol*a,vA);
+}`;
+function ptMat(extra = {}) {
+  return new THREE.ShaderMaterial({
+    uniforms: Object.assign({ uProgress: { value: 1 }, uOpacity: { value: 1 }, uHeadW: { value: .007 }, uMorph: { value: 0 }, uSqueeze: { value: 0 }, uGY: { value: 0 }, uGS: { value: 1 } }, U, extra),
+    vertexShader: PT_VS, fragmentShader: PT_FS,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+}
+/* galaxy (星河) target for every tree particle: 4 spiral arms alternating colour slot 0 / 1, bright core */
+const gauss = () => (R() + R() + R() + R() - 2) * .87;
+function galPick() {
+  if (R() < .07) { const r = Math.pow(R(), 1.5) * 2.3; return [r, R() * TAU, gauss() * .5 * (1 - r / 3), R() < .35 ? 3 : 2]; }
+  if (R() < .1) return [1 + R() * 10.5, R() * TAU, gauss() * .25, R() < .5 ? 0 : 1];
+  const arm = Math.floor(R() * 4), r0 = 1.3 + Math.pow(R(), .9) * 9.2, th = arm * TAU / 4 + Math.log(r0) * 2.1;
+  const s = .2 + .06 * r0, x = Math.cos(th) * r0 + gauss() * s, z = Math.sin(th) * r0 + gauss() * s;
+  return [Math.hypot(x, z), Math.atan2(z, x), gauss() * (.1 + .3 * Math.exp(-r0 / 3)), R() < .12 ? 2 : R() < .05 ? 3 : arm % 2];
+}
+class PB {
+  constructor() { this.a = { position: [], aSize: [], aT: [], aSlot: [], aBr: [], aRand: [], aTw: [], aSpark: [], aRF: [], aGal: [], aFly: [] }; }
+  add(x, y, z, size, t, slot, br, tw, spark, ring = -9, f = 0, fly = 0) {
+    const a = this.a;
+    a.position.push(x, y, z); a.aSize.push(size); a.aT.push(t); a.aSlot.push(slot); a.aBr.push(br);
+    a.aRand.push(R()); a.aTw.push(tw); a.aSpark.push(spark); a.aRF.push(ring, f); a.aGal.push(...galPick()); a.aFly.push(fly);
+  }
+  build(mat) {
+    const g = new THREE.BufferGeometry();
+    for (const k in this.a) g.setAttribute(k, new THREE.Float32BufferAttribute(this.a[k], k === 'position' ? 3 : k === 'aRF' ? 2 : k === 'aGal' ? 4 : 1));
+    const p = new THREE.Points(g, mat); p.frustumCulled = false; return p;
+  }
+}
+const pickSlot = (w) => { const r = R(); let s = 0; for (let i = 0; i < w.length; i++) { s += w[i]; if (r < s) return i; } return w.length - 1; };
+
+/* ---------- textures ---------- */
+function tex(draw, w = 256, h = 256) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = tex((g, w) => {
+  const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+  [[0, 1], [.06, .95], [.16, .5], [.35, .16], [.6, .04], [1, 0]].forEach(([o, a]) => gr.addColorStop(o, `rgba(255,255,255,${a})`));
+  g.fillStyle = gr; g.fillRect(0, 0, w, w);
+});
+const raysTex = tex((g, w) => {
+  g.translate(w / 2, w / 2);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 36; i++) {
+    const a = i / 36 * TAU + (R() - .5) * .08, len = w / 2 * (i % 2 ? .45 + R() * .3 : .75 + R() * .25), wd = i % 2 ? 1.6 : 2.6;
+    g.save(); g.rotate(a);
+    const gr = g.createLinearGradient(0, 0, len, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, -wd); g.lineTo(len, 0); g.lineTo(0, wd); g.fill(); g.restore();
+  }
+}, 512, 512);
+const streakTex = tex((g, w, h) => {
+  g.translate(w / 2, h / 2); g.scale(1, .045);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, w / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, w / 2, 0, TAU); g.fill();
+}, 512, 512);
+function sprite(map, color = 0xffffff) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
+  s.frustumCulled = false; return s;
+}
+
+/* ---------- background ---------- */
+const bgMat = new THREE.ShaderMaterial({
+  uniforms: { uTint: { value: bgTint }, uAspect: { value: 1 }, uTime: U.uTime },
+  vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,.9999,1.);}`,
+  fragmentShader: `uniform vec3 uTint;uniform float uAspect,uTime;varying vec2 vUv;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  void main(){vec2 p=vUv-vec2(.5,.55);p.x*=min(uAspect,1.4);float r=length(p);
+  vec3 c=uTint*(exp(-r*r*2.6)*.6+.05)+vec3(.001,.0008,.0016);
+  c*=1.-.55*smoothstep(.35,1.1,r);
+  c+=(h(gl_FragCoord.xy+fract(uTime)*97.)-.5)*.0025;
+  gl_FragColor=vec4(max(c,0.),1.);}`,
+  depthTest: false, depthWrite: false,
+});
+const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
+
+/* ---------- tree geometry: particle fir branches + one thin spiral garland ---------- */
+const Y0 = -4.6, YH = 8.6, STAR_Y = 4.78;
+const Yof = u => Y0 + YH * (.85 * u + .15 * (1 - (1 - u) ** 2));
+const Rof = u => .28 + 3.72 * Math.pow(1 - u, 1.08) + .18 * Math.max(0, 1 - u * 6);
+const SP = { turns: 6.5, th0: rnd() * TAU, u0: .02, u1: .96, start: .04, dur: .88, tw: 26, w: .035 };
+function spiralPos(f, out) {
+  const u = SP.u0 + (SP.u1 - SP.u0) * f, th = SP.th0 + f * SP.turns * TAU;
+  const rr = Rof(u) * 1.08 + .1;
+  out.set(Math.cos(th) * rr, Yof(u) + .07 * Math.sin(3 * th) + .04 * Math.sin(7 * th + 1.3), Math.sin(th) * rr);
+  return th;
+}
+const tree = new THREE.Group(); scene.add(tree);
+const treeMat = ptMat();
+{
+  const pb = new PB(), v = new THREE.Vector3();
+  // fir branches made of particles: tiers of drooping branches, each branch pink or green
+  const TIERS = 17;
+  for (let i = 0; i < TIERS; i++) {
+    const u = i / (TIERS - 1) * .97, yt = Yof(u) + .25, Rt = Rof(u) * 1.02;
+    const nb = Math.round(7 + Rt * 6.5), aoff = rnd() * TAU, droop = .35 + .12 * Rt;
+    for (let b = 0; b < nb; b++) {
+      const a = aoff + b / nb * TAU + (rnd() - .5) * .35, L = Rt * (.8 + rnd() * .3);
+      const col = rnd() < .52 ? 1 : 0, ca = Math.cos(a), sa = Math.sin(a);
+      const np = Math.round(L * 72 + 16);
+      for (let k = 0; k < np; k++) {
+        const t = Math.pow(R(), .62), r = t * L, spread = .05 + .2 * t;
+        const lat = gauss() * spread, up = gauss() * spread * .55, tip = t > .85;
+        const slot = R() < .8 ? col : R() < .6 ? 2 : 1 - col;
+        pb.add(ca * r - sa * lat, yt + .18 * t - droop * t * t + up, sa * r + ca * lat,
+          .026 + R() * .026 + (tip ? .01 : 0), .03 + u * .78 + R() * .06, slot, (.17 + R() * .22) * (tip ? 1.35 : 1), .35, R() < .012 ? 1 : 0, -9, 0, 1);
+      }
+      if (rnd() < .38) {                                   // a glowing ornament at the tip
+        const rr = L * (.92 + rnd() * .1);
+        pb.add(ca * rr, yt + .18 - droop * .9 - .08, sa * rr, .1 + rnd() * .06, .03 + u * .78 + .05, pickSlot([.3, .3, .2, .2]), 1, .5, 1, -9, 0, 1);
+      }
+    }
+  }
+  // soft haze on the cone surface and glitter inside
+  for (let i = 0; i < 5000; i++) {
+    const u = Math.pow(R(), 1.2), rad = Rof(u) * (.82 + .25 * R()), a = R() * TAU;
+    pb.add(Math.cos(a) * rad, Yof(u) + (R() - .5) * .45, Math.sin(a) * rad, .02 + R() * .025, .03 + .78 * u + R() * .08, pickSlot([.38, .38, .2, .04]), .15 + R() * .18, .6, 0, -9, 0, 1);
+  }
+  for (let i = 0; i < 2600; i++) {
+    const u = Math.pow(R(), 1.25), rad = Rof(u) * (.1 + .7 * Math.sqrt(R())), a = R() * TAU, big = R() < .07;
+    pb.add(Math.cos(a) * rad, Yof(u) + (R() - .5) * .5, Math.sin(a) * rad, big ? .07 + R() * .07 : .022 + R() * .03, .05 + .7 * u + R() * .15,
+      pickSlot([.2, .24, .43, .13]), big ? .5 + R() * .4 : .18 + R() * .26, 1, big ? 1 : 0, -9, 0, 1);
+  }
+  // one thin twisted garland of light spiralling up (drawn by the comet)
+  for (let st = 0; st < 2; st++) {
+    const n = 5200;
+    for (let j = 0; j < n; j++) {
+      const f = (j + R() * .6) / n, th = spiralPos(f, v), a = f * SP.tw * TAU + st * Math.PI;
+      const off = SP.w * Math.cos(a), offY = SP.w * Math.sin(a), bead = R() < .015;
+      pb.add(v.x + Math.cos(th) * off, v.y + offY, v.z + Math.sin(th) * off, bead ? .09 : .03 + R() * .018, SP.start + f * SP.dur,
+        bead ? 3 : pickSlot(st ? [.06, .06, .38, .5] : [.06, .06, .55, .33]), bead ? .6 : .13 + R() * .14, bead ? 1 : .2, bead ? .5 : 0, 0, f);
+    }
+  }
+  for (let j = 0; j < 1400; j++) {
+    const f = R(), th = spiralPos(f, v), sp = .08 + R() * .2;
+    pb.add(v.x + gauss() * sp, v.y + gauss() * sp * .8, v.z + gauss() * sp, .022 + R() * .03, SP.start + f * SP.dur + .01, pickSlot([.15, .15, .45, .25]), .12 + R() * .2, 1, R() < .05 ? 1 : 0, 0, f);
+  }
+  tree.add(pb.build(treeMat));
+}
+/* comet head that draws the garland */
+const head = sprite(glowTex); head.visible = false; tree.add(head);
+
+/* ---------- star ---------- */
+const starG = new THREE.Group(); starG.position.y = STAR_Y; tree.add(starG);
+const starMat = ptMat({ uOpacity: { value: 0 } });
+{
+  const pb = new PB(), RO = .62, RI = .25, P = [];
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i / 10 * TAU, rr = i % 2 ? RI : RO; P.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  const inside = (x, y) => { let c = false; for (let i = 0, j = 9; i < 10; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  for (let i = 0; i < 10; i++) {
+    const [ax, ay] = P[i], [bx, by] = P[(i + 1) % 10];
+    for (let j = 0; j < 70; j++) { const t = R(), z = (R() - .5) * .1; pb.add(ax + (bx - ax) * t, ay + (by - ay) * t, z, .035 + R() * .025, 0, R() < .6 ? 3 : 2, .5 + R() * .3, .3, 0); }
+  }
+  for (let k = 0; k < 900; k++) {
+    const x = (R() - .5) * 1.3, y = (R() - .5) * 1.3;
+    if (!inside(x, y)) continue;
+    const dz = (1 - Math.hypot(x, y) / RO) * .2;
+    pb.add(x, y, (R() - .5) * 2 * dz, .03 + R() * .025, 0, pickSlot([.35, 0, .15, .5]), .3 + R() * .3, .6, R() < .05 ? 1 : 0);
+  }
+  starG.add(pb.build(starMat));
+}
+const sGlow = sprite(glowTex), sRays = sprite(raysTex), sStreak = sprite(streakTex), sCore = sprite(glowTex);
+[sGlow, sRays, sStreak, sCore].forEach(s => { s.position.y = STAR_Y; tree.add(s); });
+const riser = sprite(glowTex); riser.visible = false; tree.add(riser);
+
+/* ---------- ground ---------- */
+const base = new THREE.Group(); scene.add(base);
+const groundMat = ptMat({ uOpacity: { value: 0 } });
+{
+  const pb = new PB();
+  for (let i = 0; i < 2600; i++) {
+    const r = 6.8 * Math.pow(R(), .7), a = R() * TAU, big = R() < .035;
+    pb.add(Math.cos(a) * r, Y0 - .38 + (R() - .5) * .08, Math.sin(a) * r * .9, big ? .06 + R() * .05 : .022 + R() * .03, 0,
+      pickSlot([.15, .3, .5, .05]), (big ? .9 : .5) * (1 - r / 8.5), 1, big ? 1 : 0);
+  }
+  base.add(pb.build(groundMat));
+}
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(15, 13), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+pool.rotation.x = -Math.PI / 2; pool.position.y = Y0 - .42; base.add(pool);
+
+/* ---------- sky stars ---------- */
+const skyMat = ptMat({ uOpacity: { value: 0 } });
+{
+  const pb = new PB();
+  for (let i = 0; i < 1300; i++) {
+    const a = R() * TAU, y = R() * 1.15 - .15, rr = Math.sqrt(1 - Math.min(1, y * y)), d = 90;
+    pb.add(Math.cos(a) * rr * d, y * d * .7, Math.sin(a) * rr * d - 20, .12 + R() * .2, 0, pickSlot([.05, .2, .7, .05]), .25 + R() * .5, 1, R() < .03 ? 1 : 0);
+  }
+  scene.add(pb.build(skyMat));
+}
+
+/* ---------- snow ---------- */
+const snowU = { uTime: U.uTime, uScale: U.uScale, uOpacity: { value: 0 }, uTint: { value: new THREE.Color() }, uY0: { value: -9 }, uH: { value: 26 } };
+{
+  const n = 2400, pos = new Float32Array(n * 3), seedA = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    pos.set([(R() - .5) * 44, R() * 26, -18 + R() * 32], i * 3);
+    seedA.set([.35 + R() * .8, R(), .05 + R() * .09, .4 + R() * 1.2], i * 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seedA, 4));
+  const m = new THREE.ShaderMaterial({
+    uniforms: snowU, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float uTime,uScale,uOpacity,uY0,uH;attribute vec4 aSeed;varying float vA;varying float vSoft;
+    void main(){vec3 p=position;p.y=uY0+mod(p.y-uTime*aSeed.x,uH);
+    p.x+=sin(uTime*.55*aSeed.w+aSeed.y*6.28)*.6*aSeed.w;p.z+=cos(uTime*.4*aSeed.w+aSeed.y*3.)*.4;
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float d=-mv.z;
+    float ps=aSeed.z*uScale/d;gl_PointSize=clamp(ps,1.2,90.);vSoft=smoothstep(8.,2.5,d);
+    float e=smoothstep(0.,2.,p.y-uY0)*smoothstep(0.,2.,uY0+uH-p.y);
+    vA=uOpacity*e*smoothstep(.6,2.5,d)*mix(1.,.3,vSoft)*clamp(ps/1.2,0.,1.);}`,
+    fragmentShader: `uniform vec3 uTint;varying float vA;varying float vSoft;
+    void main(){float r=length(gl_PointCoord-.5)*2.;float a=mix(exp(-r*r*5.),smoothstep(1.,.55,r)*.5,vSoft);if(a<.01)discard;gl_FragColor=vec4(uTint*a,vA);}`,
+  });
+  const s = new THREE.Points(g, m); s.frustumCulled = false; scene.add(s);
+}
+
+/* ---------- fireworks ---------- */
+const FW = 32000;
+const fP = new Float32Array(FW * 3), fV = new Float32Array(FW * 3), fC = new Float32Array(FW * 3), fAS = new Float32Array(FW * 2);
+const fL = new Float32Array(FW), fM = new Float32Array(FW), fS = new Float32Array(FW), fD = new Float32Array(FW), fG = new Float32Array(FW), fF = new Uint8Array(FW);
+let fN = 0;
+const TRAIL = 1, CRACK = 2;
+const fwGeo = new THREE.BufferGeometry();
+const aPos = new THREE.BufferAttribute(fP, 3).setUsage(THREE.DynamicDrawUsage);
+const aCol = new THREE.BufferAttribute(fC, 3).setUsage(THREE.DynamicDrawUsage);
+const aAS = new THREE.BufferAttribute(fAS, 2).setUsage(THREE.DynamicDrawUsage);
+fwGeo.setAttribute('position', aPos); fwGeo.setAttribute('aCol', aCol); fwGeo.setAttribute('aAS', aAS);
+const fwPts = new THREE.Points(fwGeo, new THREE.ShaderMaterial({
+  uniforms: { uScale: U.uScale }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  vertexShader: `uniform float uScale;attribute vec3 aCol;attribute vec2 aAS;varying vec3 vC;varying float vA;
+  void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float ps=aAS.y*uScale/-mv.z;gl_PointSize=max(ps,1.3);vC=aCol;vA=aAS.x*clamp(ps/1.3,0.,1.);}`,
+  fragmentShader: `varying vec3 vC;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*4.5)+exp(-r*r*30.)*.7;if(a<.004)discard;gl_FragColor=vec4(vC*a,vA);}`,
+}));
+fwPts.frustumCulled = false; scene.add(fwPts);
+function spawn(x, y, z, vx, vy, vz, c, k, life, size, flags = 0, drag = .975, grav = 2.4) {
+  if (fN >= FW) return;
+  const i = fN++;
+  fP[i * 3] = x; fP[i * 3 + 1] = y; fP[i * 3 + 2] = z; fV[i * 3] = vx; fV[i * 3 + 1] = vy; fV[i * 3 + 2] = vz;
+  fC[i * 3] = c.r * k; fC[i * 3 + 1] = c.g * k; fC[i * 3 + 2] = c.b * k;
+  fL[i] = fM[i] = life; fS[i] = size; fF[i] = flags; fD[i] = drag; fG[i] = grav;
+}
+function fwStep(dt) {
+  let i = 0;
+  while (i < fN) {
+    fL[i] -= dt;
+    if (fL[i] <= 0) {
+      const j = --fN;
+      if (i !== j) {
+        fP.copyWithin(i * 3, j * 3, j * 3 + 3); fV.copyWithin(i * 3, j * 3, j * 3 + 3); fC.copyWithin(i * 3, j * 3, j * 3 + 3);
+        fL[i] = fL[j]; fM[i] = fM[j]; fS[i] = fS[j]; fF[i] = fF[j]; fD[i] = fD[j]; fG[i] = fG[j];
+      }
+      continue;
+    }
+    const d = Math.pow(fD[i], dt * 60), o = i * 3;
+    fV[o] *= d; fV[o + 1] = fV[o + 1] * d - fG[i] * dt; fV[o + 2] *= d;
+    fP[o] += fV[o] * dt; fP[o + 1] += fV[o + 1] * dt; fP[o + 2] += fV[o + 2] * dt;
+    const lf = fL[i] / fM[i];
+    let a = Math.pow(lf, 1.3);
+    if (fF[i] & CRACK && lf < .4) a *= R() < .45 ? 1.6 : .08;
+    fAS[i * 2] = a; fAS[i * 2 + 1] = fS[i] * (.55 + .45 * lf);
+    if (fF[i] & TRAIL && R() < .6 && fN < FW - 200) {
+      tmpC.setRGB(fC[o] * .55, fC[o + 1] * .5, fC[o + 2] * .5);
+      spawn(fP[o] + (R() - .5) * .02, fP[o + 1], fP[o + 2] + (R() - .5) * .02, fV[o] * .04, fV[o + 1] * .04, fV[o + 2] * .04, tmpC, 1, .25 + R() * .45 * lf, fS[i] * .7, 0, .9, .3);
+    }
+    i++;
+  }
+  aPos.clearUpdateRanges(); aPos.addUpdateRange(0, fN * 3); aPos.needsUpdate = true;
+  aCol.clearUpdateRanges(); aCol.addUpdateRange(0, fN * 3); aCol.needsUpdate = true;
+  aAS.clearUpdateRanges(); aAS.addUpdateRange(0, fN * 2); aAS.needsUpdate = true;
+  fwGeo.setDrawRange(0, fN);
+}
+const tmpC = new THREE.Color(), white = new THREE.Color(1, 1, 1);
+const flashes = Array.from({ length: 8 }, () => { const s = sprite(glowTex); s.visible = false; s.userData = { t: 9, k: 1 }; scene.add(s); return s; });
+let flashI = 0;
+function flash(p, size, col) {
+  const s = flashes[flashI++ % flashes.length];
+  s.position.copy(p); s.userData = { t: 0, k: size }; s.material.color.copy(col).multiplyScalar(.45); s.visible = true;
+}
+function fwColors() {
+  const c = [U.uC0.value, U.uC1.value, U.uC2.value, U.uC3.value];
+  const r = R();
+  if (r < .35) return [c[0], c[2]];
+  if (r < .6) return [c[1], c[0]];
+  if (r < .8) return [c[3], c[2]];
+  return [c[0], c[3]];
+}
+function burst(p, type, s = 1) {
+  const [c1, c2] = fwColors();
+  const sphere = (n, sp, col, life, size, flags, k = 1.5, grav = 2.4, drag = .975) => {
+    for (let i = 0; i < n; i++) {
+      const y = 1 - 2 * (i + .5) / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996 + R() * .05;
+      const v = sp * (.92 + R() * .16);
+      spawn(p.x, p.y, p.z, Math.cos(a) * rr * v, y * v, Math.sin(a) * rr * v, col, k, life * (.85 + R() * .3), size, flags, drag, grav);
+    }
+  };
+  if (type === 'heart') {
+    const n = 220, sp = 5.5 * s;
+    for (let i = 0; i < n; i++) {
+      const t = i / n * TAU, hx = 16 * Math.sin(t) ** 3, hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      spawn(p.x, p.y, p.z, hx / 16 * sp, hy / 16 * sp + .8, (R() - .5) * .6, i % 3 ? c1 : white, 1.7, 1.9 + R() * .3, .14, TRAIL, .955, 1.1);
+    }
+    sphere(60, 1.6 * s, c2, 1.2, .1, 0, 1.6, 1);
+  } else if (type === 'ring') {
+    const ax = R() * 1.2 - .6, n = 160, sp = 6.2 * s;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU, x = Math.cos(a), y = Math.sin(a) * Math.cos(ax), z = Math.sin(a) * Math.sin(ax);
+      spawn(p.x, p.y, p.z, x * sp, y * sp, z * sp, c1, 1.7, 1.6 + R() * .4, .13, TRAIL, .968, 1.6);
+    }
+    sphere(90, 2.6 * s, c2, 1.4, .1, CRACK, 1.8);
+  } else if (type === 'willow') {
+    const gold = U.uC3.value;
+    sphere(200, 5.2 * s, gold, 2.8, .11, TRAIL | CRACK, 1.9, 1.3, .978);
+  } else if (type === 'shock') {
+    const n = 420, sp = 9 * s;
+    for (let i = 0; i < n; i++) { const a = i / n * TAU; spawn(p.x, p.y, p.z, Math.cos(a) * sp * (.95 + R() * .1), (R() - .5) * .4, Math.sin(a) * sp * (.95 + R() * .1), i % 4 ? U.uC1.value : white, 1.4, 1.1 + R() * .3, .11, 0, .955, 0); }
+    sphere(260, 4.5 * s, U.uC2.value, 1.5, .07, CRACK, 1.6, .6, .96);
+  } else {
+    sphere(Math.round(260 * Math.sqrt(s)), 7 * s, c1, 1.7, .13, TRAIL | (R() < .4 ? CRACK : 0));
+    if (type === 'double') sphere(110, 3.4 * s, c2, 1.5, .11, CRACK, 2.6);
+  }
+  flash(p, 1.8 * s, c1);
+}
+const rockets = [];
+function launch(to, type, s = 1, dur = 1) {
+  const from = new THREE.Vector3(to.x * .55 + (R() - .5) * 2, to.y - 12 - R() * 3, to.z);
+  rockets.push({ from, to: to.clone(), t: 0, dur, type, s, wob: R() * TAU });
+}
+const rp = new THREE.Vector3();
+function rocketStep(dt) {
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i]; r.t += dt;
+    const k = Math.min(1, r.t / r.dur), e = 1 - (1 - k) ** 2;
+    rp.lerpVectors(r.from, r.to, e); rp.x += Math.sin(r.t * 18 + r.wob) * .06 * (1 - k);
+    for (let j = 0; j < 3; j++) spawn(rp.x + (R() - .5) * .05, rp.y - R() * .2, rp.z, (R() - .5) * .3, -R() * .8, (R() - .5) * .3, U.uC3.value, 1.3, .35 + R() * .4, .08, 0, .93, .8);
+    spawn(rp.x, rp.y, rp.z, 0, 0, 0, white, 3, .04, .2, 0, 1, 0);
+    if (k >= 1) { burst(r.to, r.type, r.s); rockets.splice(i, 1); }
+  }
+}
+function shootingStar() {
+  const x = (R() - .5) * 50, y = 14 + R() * 8, z = -30 - R() * 15, dx = (R() < .5 ? -1 : 1) * (10 + R() * 6);
+  spawn(x, y, z, dx, -6 - R() * 3, 0, U.uC2.value, 2.5, 1.1, .3, TRAIL, 1, 0);
+}
+
+/* ---------- text: Merry Christmas from stardust ---------- */
+const textG = new THREE.Group(); camera.add(textG);
+const textU = { uTime: U.uTime, uScale: U.uScale, uT: { value: -1 }, uFrom: { value: new THREE.Vector3() }, uPt: { value: .03 }, uOpacity: { value: 1 }, uG1: { value: new THREE.Color('#ffc75c') }, uG2: { value: new THREE.Color('#fff0c8') }, uG3: { value: new THREE.Color('#ff9a2e') } };
+const NAME = (qs.get('name') || '').slice(0, 8);
+const IT = (qs.get('msg') ?? qs.get('it') ?? 'May the snow bring you peace|and the new year bring you joy.').split('|').map(t => t.trim().slice(0, 40)).filter(Boolean).slice(0, 3);
+let textPts = null, textAspect = .28;
+// handwritten Chinese for the name; only the glyphs actually used are downloaded (unicode-range subsets)
+const ZH_FONTS = {
+  xing: ['zhi-mang-xing@5.3.1', 'Zhi Mang Xing'],
+  cao: ['liu-jian-mao-cao@5.3.1', 'Liu Jian Mao Cao'],
+  long: ['long-cang@5.3.1', 'Long Cang'],
+  brush: ['ma-shan-zheng@5.3.2', 'Ma Shan Zheng'],
+};
+const ZH = ZH_FONTS[qs.get('font')] || ZH_FONTS.brush;
+const zhReady = !NAME ? Promise.resolve(null) : (async () => {
+  try {
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = `https://cdn.jsdelivr.net/npm/@fontsource/${ZH[0]}/chinese-simplified-400.css`;
+    await new Promise((ok, no) => { l.onload = ok; l.onerror = no; setTimeout(no, 6000); document.head.appendChild(l); });
+    await Promise.race([document.fonts.load(`150px "${ZH[1]}"`, NAME), new Promise((_, no) => setTimeout(no, 6000))]);
+    return document.fonts.check(`150px "${ZH[1]}"`, NAME) ? `"${ZH[1]}"` : null;
+  } catch (e) { return null; }
+})();
+const fontReady = (async () => {
+  try {
+    const f = new FontFace('GreatVibes', 'url(https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.3.1/files/great-vibes-latin-400-normal.woff2)');
+    await Promise.race([f.load(), new Promise((_, rj) => setTimeout(rj, 5000))]);
+    document.fonts.add(f); return '"GreatVibes"';
+  } catch (e) { return '"Snell Roundhand","Apple Chancery","Brush Script MT",cursive'; }
+})();
+async function buildText() {
+  const fam = await fontReady;
+  // rows: name (brush) / Merry Christmas / Italian lines, then a particle snowflake
+  const TOPH = NAME ? 250 : 0, MERRY = 380, ITL = 175, IT0 = TOPH + MERRY - 20;
+  const W = 1500, H = IT0 + ITL * IT.length + 30, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'round';
+  if (NAME) {
+    const zh = await zhReady;
+    g.font = zh ? `200px ${zh}` : 'bold 130px "Kaiti SC","STKaiti","KaiTi","楷体","Songti SC","Noto Serif CJK SC",serif';
+    g.lineWidth = zh ? 6 : 5;
+    const ch = [...NAME], gap = zh ? 178 : 148, x0 = W / 2 - (ch.length - 1) * gap / 2;
+    ch.forEach((k, i) => { const y = zh ? 135 : 130; g.fillText(k, x0 + i * gap, y); g.strokeText(k, x0 + i * gap, y); });
+  }
+  g.font = `200px ${fam}`;
+  g.fillText('Merry Christmas', W / 2, TOPH + 200);
+  g.font = `150px ${fam}`; g.lineWidth = 3.2;
+  IT.forEach((t, i) => {
+    const y = IT0 + ITL * (i + .5);
+    if (i === IT.length - 1) {                       // last line + a small snowflake after it
+      const tw = g.measureText(t).width, x = W / 2 - 40;
+      g.fillText(t, x, y); g.strokeText(t, x, y);
+      const fx = x + tw / 2 + 70, fy = y - 4, L = 44; g.lineWidth = 7;
+      for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a);
+        g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + ca * L, fy + sa * L); g.stroke();
+        for (const s of [-1, 1]) { const b = a + s * .75, m = L * .55; g.beginPath(); g.moveTo(fx + ca * m, fy + sa * m); g.lineTo(fx + ca * m + Math.cos(b) * 17, fy + sa * m + Math.sin(b) * 17); g.stroke(); }
+      }
+      g.lineWidth = 3.2;
+    } else { g.fillText(t, W / 2, y); g.strokeText(t, W / 2, y); }
+  });
+  const d = g.getImageData(0, 0, W, H).data;
+  let minX = W, maxX = 0, minY = H, maxY = 0; const pts = [];
+  for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) {
+    const a = d[(y * W + x) * 4 + 3];
+    if (a > 110) { pts.push(x + (R() - .5) * 2, y + (R() - .5) * 2); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+  }
+  const rowOf = y => y < TOPH ? 0 : y < IT0 ? 1 : 2 + Math.min(IT.length - 1, Math.floor((y - IT0) / ITL));
+  const rx = {};
+  for (let i = 0; i < pts.length; i += 2) { const r = rowOf(pts[i + 1]), q = rx[r] || (rx[r] = [W, 0]); q[0] = Math.min(q[0], pts[i]); q[1] = Math.max(q[1], pts[i]); }
+  const RS = [0, NAME ? .9 : 0], RD = [1, 1.6];
+  IT.forEach((_, i) => { RS.push(RS[1] + 1.4 + i * .9); RD.push(1.5); });
+  const tw = maxX - minX, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, n = pts.length / 2;
+  textAspect = (maxY - minY) / tw;
+  const pos = new Float32Array(n * 3), st = new Float32Array(n * 3), dl = new Float32Array(n), rn = new Float32Array(n), sz = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const nx = (pts[i * 2] - cx) / tw, ny = -(pts[i * 2 + 1] - cy) / tw, r = rowOf(pts[i * 2 + 1]), q = rx[r];
+    pos.set([nx, ny, 0], i * 3);
+    const a = R() * TAU, b = Math.acos(2 * R() - 1), rr = .03 + R() * .06;
+    st.set([Math.sin(b) * Math.cos(a) * rr, Math.cos(b) * rr, Math.sin(b) * Math.sin(a) * rr], i * 3);
+    dl[i] = RS[r] + (pts[i * 2] - q[0]) / Math.max(1, q[1] - q[0]) * RD[r] + R() * .5; rn[i] = R(); sz[i] = .7 + R() * .8 * (R() < .06 ? 2.2 : 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aStart', new THREE.BufferAttribute(st, 3));
+  geo.setAttribute('aDelay', new THREE.BufferAttribute(dl, 1)); geo.setAttribute('aRand', new THREE.BufferAttribute(rn, 1)); geo.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+  textPts = new THREE.Points(geo, new THREE.ShaderMaterial({
+    uniforms: textU, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float uTime,uScale,uT,uPt,uOpacity;uniform vec3 uFrom,uG1,uG2,uG3;
+    attribute vec3 aStart;attribute float aDelay,aRand,aSize;varying vec3 vC;varying float vA;
+    void main(){float k=clamp((uT-aDelay)/1.8,0.,1.);float e=1.-pow(1.-k,2.);float fl=0.;
+    vec3 p=position+aStart*(1.-e)*.3+vec3(0.,-.01*(1.-e),0.);
+    p+=vec3(sin(uTime*.9+aRand*50.),cos(uTime*.8+aRand*70.),0.)*.0012;
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+    float sweep=fract(uTime*.12)*3.2-1.6;float gl=exp(-pow((position.x-sweep)*9.,2.));
+    float ps=uPt*aSize*(1.+(1.-e)*.5+gl*.7)*uScale/-mv.z;gl_PointSize=max(ps,1.3);
+    float tw=.72+.28*sin(uTime*(2.+aRand*3.)+aRand*60.);
+    vec3 g=mix(uG1,uG2,smoothstep(.25,1.,aRand));g=mix(g,uG3,step(.86,fract(aRand*7.))*.75);vC=g*(.92+gl*.9)+vec3(1.,.93,.8)*gl*.2;
+    vA=.44*smoothstep(0.,1.,k)*tw*uOpacity*clamp(ps/1.3,0.,1.);}`,
+    fragmentShader: `varying vec3 vC;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*4.5)+exp(-r*r*28.)*.5;if(a<.004)discard;gl_FragColor=vec4(vC*a,vA);}`,
+  }));
+  textPts.frustumCulled = false; textG.add(textPts);
+  layout();
+}
+
+/* ---------- live code on the left: the page types out its own source ---------- */
+const codeEl = document.getElementById('code'), linesEl = document.getElementById('lines');
+const SRC = (document.querySelector('script[type=module]')?.textContent || '').split('\n')
+  .filter(l => !/[　-鿿＀-￯]/.test(l)).map(l => l.replace(/\t/g, '  ').replace(/\s+$/, ''))
+  .filter((l, i, a) => l || a[i - 1]);
+const TOK = /(\/\/.*|\/\*.*?\*\/)|('(?:[^'\\]|\\.)*'?|"(?:[^"\\]|\\.)*"?|`[^`]*`?)|(\b\d*\.?\d+\b)|\b(const|let|var|function|return|if|else|for|while|new|import|from|await|async|of|in|class|true|false|null|uniform|attribute|varying|float|vec2|vec3|vec4|void)\b|([A-Za-z_$][\w$]*)(?=\s*\()/g;
+const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function hl(t) {
+  let o = '', last = 0;
+  t.replace(TOK, (m, c, s, n, k, f, i) => { o += esc(t.slice(last, i)) + `<span class="${c ? 'c' : s ? 's' : n ? 'n' : k ? 'k' : 'f'}">${esc(m)}</span>`; last = i + m.length; return m; });
+  return o + esc(t.slice(last));
+}
+let cLine = 0, cChar = 0, cAcc = 0, curEl = null, lineNo = 0, maxLines = 40;
+function codeReset() { linesEl.textContent = ''; cLine = cChar = lineNo = 0; cAcc = 0; curEl = null; }
+function codeStep(dt) {
+  if (!SRC.length || codeEl.classList.contains('off')) return;
+  cAcc += dt * (T < 8 ? 520 : 170);
+  while (cAcc >= 1) {
+    if (!curEl) {
+      curEl = document.createElement('div'); linesEl.appendChild(curEl); lineNo++;
+      while (linesEl.childElementCount > maxLines) linesEl.firstElementChild.remove();
+    }
+    const line = SRC[cLine], take = Math.min(line.length - cChar, Math.floor(cAcc));
+    cChar += take; cAcc -= take;
+    if (cChar >= line.length) {
+      curEl.innerHTML = `<i>${lineNo}</i>` + hl(line); curEl = null; cChar = 0; cAcc -= 2;
+      if (++cLine >= SRC.length) { cLine = 0; lineNo = 0; }
+    }
+  }
+  if (curEl) curEl.innerHTML = `<i>${lineNo}</i>` + hl(SRC[cLine].slice(0, cChar)) + '<span class="cur"></span>';
+}
+document.getElementById('codeBtn').addEventListener('click', () => codeEl.classList.toggle('off'));
+
+/* ---------- layout ---------- */
+let D = 16, TY = 0, VH = 6, aspect = 1;
+const TEXT_DEPTH = 10;
+function layout() {
+  const w = innerWidth, h = innerHeight;
+  aspect = w / h;
+  const pr = Math.min(devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  composer.setPixelRatio(pr); composer.setSize(w, h);
+  camera.aspect = aspect; camera.updateProjectionMatrix();
+  const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  U.uScale.value = h * pr / (2 * tf);
+  bgMat.uniforms.uAspect.value = aspect;
+  maxLines = Math.max(8, Math.floor((h - 34) / (parseFloat(getComputedStyle(codeEl).fontSize) * 1.6)));
+  // greeting always sits to the right of the tree. On narrower screens the picture is lens-shifted left
+  // and the text column sits beside the slim top of the tree. The box uses an assumed text shape,
+  // so the camera never jumps when the fonts arrive.
+  const wide = aspect >= 1.3, phone = aspect < .7, f = wide ? 0 : phone ? .07 : .12;
+  if (f) camera.setViewOffset(w, h, f * w, 0, w, h); else camera.clearViewOffset();
+  const TA = (NAME ? .5 : .32) + .24 * IT.length, tTop = 1 - 2 * 60 / h;
+  let bwN = wide ? .5 : phone ? .98 : .92, bhN = bwN * aspect * TA;
+  const maxH = wide ? 1.2 : .64;
+  if (bhN > maxH) { bwN *= maxH / bhN; bhN = maxH; }
+  const cxN = wide ? Math.min(.58, .96 - bwN / 2) : .97 - bwN / 2, cyN = wide ? -.02 : tTop - bhN / 2 - .02;
+  const Wbox = bwN * TEXT_DEPTH * tf * aspect, W2 = Math.min(Wbox, bhN * TEXT_DEPTH * tf / textAspect);
+  textG.position.set((cxN + 2 * f) * TEXT_DEPTH * tf * aspect, cyN * TEXT_DEPTH * tf, -TEXT_DEPTH);
+  textG.scale.setScalar(W2);
+  textU.uPt.value = W2 * .0042;
+  // the tree fills the rest
+  const topTree = tTop, botTree = -.92, A = topTree - botTree, SPAN = 10.6;
+  const pv = new THREE.Vector3(), el = THREE.MathUtils.degToRad(4);
+  const baseAt = (d, ty) => { camera.position.set(0, ty + Math.sin(el) * d, Math.cos(el) * d); camera.lookAt(0, ty, 0); camera.updateMatrixWorld(); return pv.set(0, Y0 - .4, Rof(0) * 1.12).project(camera).y; };
+  let d = Math.max(SPAN / (A * tf), 4.55 / (tf * aspect * (.98 - 2 * f)));
+  for (let i = 0; i < 90 && baseAt(d, 5.5 - topTree * d * tf) < botTree; i++) d *= 1.02;
+  D = d; VH = D * tf; TY = 5.5 - topTree * VH;
+  TY += Math.max(0, baseAt(D, TY) - botTree) * (phone ? .86 : .3) * VH;
+  if (phone) {                                     // tree anchored to the bottom, greeting just above-right of its tip
+    baseAt(D, TY);
+    const tip = pv.set(0, 5.4, 0).project(camera).y, c2 = Math.min(tTop - bhN / 2 - .02, tip + .06 + bhN / 2);
+    textG.position.y = c2 * TEXT_DEPTH * tf;
+  }
+  treeMat.uniforms.uGS.value = clamp(D * tf * aspect * 1.3 / 10.5, .5, .85);
+}
+addEventListener('resize', layout);
+
+/* ---------- camera choreography ---------- */
+const KEYS = [[0, 6, .8, 0], [1.6, 8, .76, 0], [3.5, 56, .6, -28], [8, 4, 1, 0]];
+function camAt(t) {
+  let el, df, az;
+  if (t >= KEYS[3][0]) { el = 4 + Math.sin((t - 8) * .25) * 1.6; df = 1; az = Math.sin((t - 8) * .11) * 4; }
+  else {
+    let k = 0; while (t > KEYS[k + 1][0]) k++;
+    const a = KEYS[k], b = KEYS[k + 1], e = ease((t - a[0]) / (b[0] - a[0]));
+    el = a[1] + (b[1] - a[1]) * e; df = a[2] + (b[2] - a[2]) * e; az = a[3] + (b[3] - a[3]) * e;
+  }
+  const m = ease(clamp(morph, 0, 1));
+  el = THREE.MathUtils.degToRad(el + 30 * m); az = THREE.MathUtils.degToRad(az);
+  const dist = D * df * (1 + .06 * m), ty = TY + (GY - TY) * m;
+  camera.position.set(Math.sin(az) * Math.cos(el) * dist, ty + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist);
+  camera.lookAt(0, ty, 0);
+}
+
+/* ---------- timeline ---------- */
+const vtmp = new THREE.Vector3();
+const T_LAUNCH = .2, T_BURST = 1.05, T_B0 = 1.9, T_B1 = 7.5, T_STAR = 7.85, T_TEXT = 9.0, T_CAP = 11.4, T_UI = 12;
+const GY = .3;
+let mode = 'tree', morph = 0, squeeze = 0, squeezeT = 0, tiltX = 0;
+const hand = { on: false, x: 0, y: 0 };
+let T = 0, events, nextFw = 0, nextShoot = 0, autoYaw = 0, userYaw = 0, yawVel = 0, bloomKick = 0, textBuilt = false;
+const runners = [0, 1, 2].map(k => ({ ring: -9, f: 0, sp: .5 + k * .09, on: 0, wait: k * 1.6 }));
+const runHeads = runners.map(() => { const s = sprite(glowTex); s.visible = false; tree.add(s); return s; });
+const ui = document.getElementById('ui');
+function fwPos(side) {
+  const z = -5 - R() * 5, hw = (D - z) * Math.tan(THREE.MathUtils.degToRad(25)) * aspect;
+  // keep bursts away from the greeting, which sits on the right
+  const wide = aspect >= 1.3;
+  const x = wide ? -(.5 + R() * Math.max(1, hw * .85 - .5)) : -R() * hw * .75 - .5;
+  const y = TY + (wide ? VH * (-.05 + R() * .75) : VH * (.2 + R() * .6));
+  return new THREE.Vector3(x, y, z);
+}
+function reset() {
+  T = 0; fN = 0; rockets.length = 0; nextFw = 13.5; nextShoot = 10;
+  events = [
+    [T_LAUNCH, () => rockets.push({ from: new THREE.Vector3(0, TY - VH * 1.2, 0), to: new THREE.Vector3(0, TY + .3, 0), t: 0, dur: T_BURST - T_LAUNCH, type: 'open', s: 1, wob: 0 })],
+    [8.15, () => launchAt(fwPos(-1), 'double', .9)], [8.55, () => launchAt(fwPos(1), 'peony', .85)],
+    [9.1, () => launchAt(fwPos(-1), 'willow', .9)], [9.9, () => launchAt(fwPos(1), 'heart', .8)],
+    [10.7, () => launchAt(fwPos(), 'ring', .8)],
+  ];
+  runners.forEach((r, k) => { r.ring = -9; r.on = 0; r.wait = 10 + k * 1.7; });
+  textU.uT.value = -1; ui.classList.remove('on'); mode = 'tree'; codeReset();
+  starMat.uniforms.uOpacity.value = 0;
+}
+function launchAt(p, type, s) { launch(p, type, s, .95 + R() * .3); }
+
+function step(dt) {
+  T += dt; U.uTime.value += dt;
+  for (let i = events.length - 1; i >= 0; i--) if (T >= events[i][0]) { events[i][1](); events.splice(i, 1); }
+  // palette ease
+  const k = 1 - Math.exp(-dt * 4);
+  ['uC0', 'uC1', 'uC2', 'uC3'].forEach((n, i) => U[n].value.lerp(palTarget[i], k));
+  bgTint.lerp(bgTarget, k);
+  snowU.uTint.value.copy(U.uC0.value).lerp(white, .8).multiplyScalar(.55);
+  // tree <-> galaxy
+  morph += ((mode === 'galaxy' ? 1 : 0) - morph) * (1 - Math.exp(-dt * 1.7));
+  squeeze += (squeezeT * (mode === 'tree' ? 1 : 0) - squeeze) * (1 - Math.exp(-dt * 5));
+  treeMat.uniforms.uMorph.value = morph; treeMat.uniforms.uSqueeze.value = squeeze; treeMat.uniforms.uGY.value = GY;
+  // build progress
+  const prog = easeSine((T - T_B0) / (T_B1 - T_B0));
+  treeMat.uniforms.uProgress.value = T < T_B0 ? -.1 : prog * 1.02;
+  {
+    const f = (prog * 1.02 - SP.start) / SP.dur;
+    if (T > T_B0 && f > 0 && f < 1.03) {
+      spiralPos(Math.min(f, 1), head.position); head.visible = true;
+      head.scale.setScalar(.6 + .1 * Math.sin(T * 20)); head.material.opacity = smooth(0, .02, f) * (1 - smooth(.98, 1.03, f));
+      head.material.color.copy(U.uC2.value).lerp(U.uC3.value, .3).multiplyScalar(.9);
+    } else head.visible = false;
+  }
+  // riser to star
+  const rk = (T - (T_STAR - .45)) / .45;
+  if (rk > 0 && rk < 1) {
+    const top = spiralPos(1, vtmp) && vtmp.y; riser.visible = true;
+    riser.position.set(0, top + (STAR_Y - top) * ease(rk), 0); riser.scale.setScalar(.9); riser.material.color.copy(U.uC2.value).multiplyScalar(1.5);
+  } else riser.visible = false;
+  // star
+  const st = T - T_STAR;
+  if (st >= 0 && st < dt + .0001) { burst(new THREE.Vector3(0, STAR_Y, 0), 'shock', .8); bloomKick = .45; }
+  const sOn = st < 0 ? 0 : 1;
+  const pop = st < 0 ? 0 : 1 + Math.exp(-st * 4) * Math.sin(st * 14) * .35 * (st < 1.5 ? 1 : 0) - Math.exp(-st * 9) * .9;
+  starG.scale.setScalar(Math.max(0, pop) * (1 + .04 * Math.sin(T * 2.4)) * (1 - .25 * morph));
+  const sy = STAR_Y + (GY - STAR_Y) * ease(clamp(morph, 0, 1));
+  starG.position.y = sy; [sGlow, sRays, sStreak, sCore].forEach(o => o.position.y = sy);
+  starG.rotation.y = Math.sin(T * .7) * .55;
+  starMat.uniforms.uOpacity.value = sOn;
+  const flareK = st < 0 ? 0 : Math.exp(-st * 2.2);
+  const pulse = 1 + .07 * Math.sin(T * 2.2) + .04 * Math.sin(T * 5.3);
+  sGlow.visible = sRays.visible = sStreak.visible = sCore.visible = sOn > 0;
+  sGlow.scale.setScalar((2.2 + 3 * flareK + 2 * morph) * pulse); sGlow.material.color.copy(U.uC0.value).lerp(U.uC3.value, .4).multiplyScalar(.22 + .5 * flareK + .3 * morph);
+  sCore.scale.setScalar(.38 * pulse); sCore.material.color.copy(U.uC2.value).multiplyScalar(.35 + .6 * flareK);
+  sRays.scale.setScalar((3 + 3 * flareK) * pulse); sRays.material.color.copy(U.uC2.value).lerp(U.uC3.value, .5).multiplyScalar(.16 + .5 * flareK);
+  sRays.material.rotation = T * .12;
+  sStreak.scale.set((5.5 + 6 * flareK) * pulse, 5.5 * pulse, 1); sStreak.material.color.copy(U.uC0.value).lerp(U.uC2.value, .5).multiplyScalar(.14 + .5 * flareK);
+  // ground, sky, snow fades
+  groundMat.uniforms.uOpacity.value = smooth(T_B0, T_B0 + 3, T) * (1 - morph);
+  pool.material.opacity = .22 * smooth(T_B0 + 1, T_STAR, T) * (1 + .25 * flareK) * (1 - morph);
+  pool.material.color.copy(U.uC0.value);
+  skyMat.uniforms.uOpacity.value = smooth(.5, 4, T) * .8;
+  snowU.uOpacity.value = smooth(1.5, 6, T);
+  // rotation
+  autoYaw += dt * (T < T_STAR ? .3 : mode === 'galaxy' ? .08 : .13);
+  if (hand.on && mode === 'galaxy') {
+    const dz = v => Math.abs(v) < .18 ? 0 : (v - Math.sign(v) * .18) / .82, kk = 1 - Math.exp(-1.4 * dt);
+    yawVel += (dz(hand.x) * 1.1 - yawVel) * kk; tiltX += (clamp(dz(hand.y), -1, 1) * .45 - tiltX) * kk;
+  } else { yawVel *= Math.exp(-dt * 2.5); tiltX += (0 - tiltX) * (1 - Math.exp(-dt * 2)); }
+  userYaw += yawVel * dt;
+  tree.rotation.set(tiltX, autoYaw + userYaw, 0);
+  // runners
+  runners.forEach((r, i) => {
+    const s = runHeads[i];
+    if (T < r.wait) { U.uRun.value[i].set(-9, 0, 0); s.visible = false; return; }
+    if (r.ring < 0) { r.ring = 0; r.f = 0; r.on = 0; }
+    r.f += dt * 7 * r.sp * 2 / (TAU * SP.turns * (Rof(SP.u0 + (SP.u1 - SP.u0) * r.f) * 1.08 + .1));
+    if (r.f >= 1) { r.ring = -9; r.wait = T + 1 + R() * 3; s.visible = false; U.uRun.value[i].set(-9, 0, 0); return; }
+    r.on = Math.min(1, r.on + dt * 1.5);
+    const fade = r.on * (1 - smooth(.9, 1, r.f));
+    U.uRun.value[i].set(0, r.f, .9 * fade * (1 - morph));
+    spiralPos(r.f, s.position); s.visible = true; s.scale.setScalar(.42);
+    s.material.color.copy(U.uC2.value).lerp(U.uC3.value, .3).multiplyScalar(.75); s.material.opacity = fade * (1 - morph);
+  });
+  // fireworks
+  if (T > nextFw) { nextFw = T + 2.2 + R() * 3.2; if (rockets.length < 3 && fN < FW * .6) launchAt(fwPos(), ['peony', 'double', 'ring', 'willow', 'heart', 'peony'][Math.floor(R() * 6)], .7 + R() * .3); }
+  if (T > nextShoot) { nextShoot = T + 5 + R() * 6; shootingStar(); }
+  rocketStep(dt); fwStep(dt); codeStep(dt);
+  flashes.forEach(s => { const u = s.userData; if (!s.visible) return; u.t += dt; const a = Math.exp(-u.t * 9); s.scale.setScalar(u.k * (.5 + u.t * 2)); s.material.opacity = a; if (a < .01) s.visible = false; });
+  // text
+  if (T > T_TEXT - 1.5 && !textBuilt) { textBuilt = true; buildText(); }
+  if (T > T_TEXT) {
+    textU.uT.value = (T - T_TEXT) * .9;
+    vtmp.set(0, STAR_Y, 0); tree.localToWorld(vtmp); camera.worldToLocal(vtmp);
+    vtmp.multiplyScalar(TEXT_DEPTH / -vtmp.z); vtmp.z = -TEXT_DEPTH;
+    vtmp.sub(textG.position).divideScalar(textG.scale.x);
+    textU.uFrom.value.copy(vtmp);
+  }
+  if (T > T_UI) ui.classList.add('on');
+  bloomKick *= Math.exp(-dt * 2.2);
+  bloom.strength = .8 + bloomKick * .6;
+  camAt(T);
+}
+
+/* ---------- interaction ---------- */
+let drag = null;
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 3), hit = new THREE.Vector3();
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, lx: e.clientX, lt: performance.now(), moved: 0, t0: performance.now() }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.lx, now = performance.now(), dtm = Math.max(8, now - drag.lt);
+  drag.moved += Math.abs(dx); drag.lx = e.clientX; drag.lt = now;
+  userYaw += dx * .008; yawVel = dx * .008 / (dtm / 1000) * .6;
+});
+function tapFire(x, y) {
+  ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -y / innerHeight * 2 + 1), camera);
+  if (ray.ray.intersectPlane(plane, hit)) launch(hit, ['peony', 'double', 'heart', 'ring', 'willow'][Math.floor(R() * 5)], .75, .8);
+}
+let tapTimer = 0, lastTap = 0;
+canvas.addEventListener('pointerup', e => {
+  if (drag && drag.moved < 8 && performance.now() - drag.t0 < 450 && T > 2) {
+    const now = performance.now(), x = e.clientX, y = e.clientY;
+    if (now - lastTap < 320) { clearTimeout(tapTimer); lastTap = 0; setMode(mode === 'tree' ? 'galaxy' : 'tree'); }
+    else { lastTap = now; tapTimer = setTimeout(() => tapFire(x, y), 300); }
+  }
+  drag = null;
+});
+canvas.addEventListener('pointercancel', () => drag = null);
+function setMode(m) {
+  if (T < T_STAR + 1 || m === mode) return;
+  mode = m; bloomKick = Math.max(bloomKick, .35);
+  if (camStarted) camStatus.textContent = LABEL[mode];
+}
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 't') setMode('tree'); else if (k === 's' || k === 'g') setMode('galaxy');
+  else if (k === 'c') codeEl.classList.toggle('off');
+  else if (k === 'h') ui.style.visibility = ui.style.visibility === 'hidden' ? '' : 'hidden';
+});
+
+/* ---------- gestures: 握拳 = 聚拢成树, 张开 = 散成星河 (移动手可以转星河) ---------- */
+const EMBEDDED = window.top !== window.self;
+const toastEl = document.getElementById('toast'); let toastTimer = 0;
+function toast(m, ms = 5000) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), ms); }
+const LABEL = { tree: '握拳 · 聚拢', galaxy: '张开 · 星河' };
+const camBox = document.getElementById('cam'), camStatus = document.getElementById('camStatus'), video = document.getElementById('webcam');
+let camStarted = false;
+document.getElementById('hand').addEventListener('click', () => {
+  if (EMBEDDED || !navigator.mediaDevices?.getUserMedia) { toast('预览窗口里浏览器不让用摄像头：把 html 文件用电脑上的 Chrome 打开就能用手势。这里可以双击切换星河'); return; }
+  startGestures();
+});
+async function startGestures() {
+  if (camStarted) { camBox.classList.toggle('on'); return; }
+  camStarted = true; camBox.classList.add('on');
+  const fail = m => { camStatus.textContent = m; camStarted = false; hand.on = false; setTimeout(() => camBox.classList.remove('on'), 9000); };
+  try { camStatus.textContent = '正在打开摄像头'; video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } }); }
+  catch (err) {
+    const n = err?.name || 'Error';
+    return fail(n === 'NotFoundError' ? '没有找到摄像头' : n === 'NotReadableError' ? '摄像头被别的应用占用了' : n === 'NotAllowedError' || n === 'SecurityError' ? '摄像头被拒绝了，在地址栏左边允许后再点一次' : '摄像头打不开');
+  }
+  camStatus.textContent = '正在加载手势模型';
+  let lm;
+  try {
+    const { FilesetResolver, HandLandmarker } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/vision_bundle.mjs');
+    const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm');
+    lm = await HandLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
+  } catch (err) { video.srcObject?.getTracks().forEach(t => t.stop()); return fail('手势模型加载失败（需要联网），鼠标仍可操作'); }
+  camStatus.textContent = '把手举到镜头前';
+  let last = -1, cand = null, streak = 0;
+  const loop = () => {
+    requestAnimationFrame(loop);
+    if (video.readyState < 2 || video.currentTime === last) return;
+    last = video.currentTime;
+    let res; try { res = lm.detectForVideo(video, performance.now()); } catch { return; }
+    const h = res.landmarks?.[0];
+    if (!h) { hand.on = false; squeezeT = 0; cand = null; streak = 0; camStatus.textContent = '没看到手 · 举到镜头前'; return; }
+    const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), size = d(h[9], h[0]);
+    if (size < .02) { hand.on = false; return; }
+    hand.on = true; hand.x += (-(h[9].x - .5) * 2 - hand.x) * .25; hand.y += ((h[9].y - .5) * 2 - hand.y) * .25;
+    const index = d(h[8], h[0]) / size, others = (d(h[12], h[0]) + d(h[16], h[0]) + d(h[20], h[0])) / 3 / size, pinch = d(h[4], h[8]) / size;
+    let g = null;
+    if (index < 1.4 && others < 1.4) g = 'tree';
+    else if (index > 1.65 && others > 1.65 && pinch > .6) g = 'galaxy';
+    if (g && g === cand) streak++; else { cand = g; streak = g ? 1 : 0; }
+    squeezeT = g === 'tree' && streak >= 4 ? 1 : 0;
+    if (g && streak === 4) setMode(g);
+    camStatus.textContent = T < T_STAR + 1 ? '树还在长，稍等一下' : LABEL[mode];
+  };
+  loop();
+}
+document.querySelectorAll('#ui [data-t]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+document.getElementById('replay').addEventListener('click', reset);
+
+/* ---------- caption from URL ---------- */
+
+/* ---------- go ---------- */
+setTheme(themeName, true);
+layout(); reset();
+window.__started = true;
+const msg = document.getElementById('msg'); msg.style.opacity = 0;
+function frame() { composer.render(); }
+if (TEST) {
+  window.__seek = async t => { while (T < t) step(1 / 30); if (textBuilt && !textPts) await fontReady.then(() => new Promise(r => setTimeout(r, 50))); frame(); return fN; };
+  window.__theme = n => setTheme(n, true);
+  window.__mode = m => { mode = m; };
+  window.__morph = v => { morph = v; };
+} else {
+  let last = performance.now();
+  renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); frame(); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# 粒子圣诞树 · 通用模板
+
+在线打开：https://xuyihao061-web.github.io/christmas-tree/template/
+
+默认不带名字，Merry Christmas 下面是一段英文祝福。想送给谁，就在链接后面加参数：
+
+| 参数 | 作用 | 例子 |
+| --- | --- | --- |
+| `msg` | 祝福语，用 `\|` 换行（最多 3 行） | `?msg=Warm wishes from Milan\|see you soon` |
+| `name` | 在 Merry Christmas 上方加一个名字 | `?name=小松子` |
+| `font` | 名字的字体：`brush` 毛笔（默认）、`xing` 行书、`cao` 草书、`long` 手写 | `&font=xing` |
+| `c` | 配色：`mix` 粉绿（默认）、`pink`、`gold`、`ice`、`green` | `&c=gold` |
+
+例子：`https://xuyihao061-web.github.io/christmas-tree/template/?name=小松子&c=pink`
+
+## 怎么玩
+
+- 拖动：转树　·　点天空：放烟花　·　双击：树 ⇄ 星河
+- 右上角：换配色、`</>` 开关左边的代码、手势、重播
+- 键盘：`T` 聚成树　`S` 星河　`C` 开关代码　`H` 隐藏按钮（录屏用）
+- 手势（用电脑上的 Chrome 打开，允许摄像头）：握拳 = 聚拢成树，张开手 = 散成星河，张开后左右上下移动手 = 转动星河
