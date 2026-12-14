@@ -2,12 +2,16 @@
 
 在线打开：https://xuyihao061-web.github.io/christmas-tree/template/
 
-默认不带名字，Merry Christmas 下面是一段英文祝福。想送给谁，就在链接后面加参数：
+**送人生成页**：https://xuyihao061-web.github.io/christmas-tree/template/make.html
+填上送给谁、想说的话、落款，选个颜色，旁边的树实时预览；然后复制链接、分享或保存二维码发给对方。
+
+默认不带名字，Merry Christmas 下面是一段英文祝福。也可以直接在链接后面加参数：
 
 | 参数 | 作用 | 例子 |
 | --- | --- | --- |
-| `msg` | 祝福语，用 `\|` 换行（最多 3 行） | `?msg=Warm wishes from Milan\|see you soon` |
+| `msg` | 祝福语，用 `\|` 换行（最多 3 行，中文会用毛笔字） | `?msg=Warm wishes from Milan\|see you soon` |
 | `name` | 在 Merry Christmas 上方加一个名字 | `?name=小松子` |
+| `from` | 祝福下面的落款「— 名字」 | `&from=Leo` |
 | `font` | 名字的字体：`brush` 毛笔（默认）、`xing` 行书、`cao` 草书、`long` 手写 | `&font=xing` |
 | `c` | 配色：`mix` 粉绿（默认）、`pink`、`gold`、`ice`、`green` | `&c=gold` |
 

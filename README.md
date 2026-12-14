@@ -7,3 +7,5 @@
 ## 通用模板
 
 不带照片、可以用链接参数改名字和祝福语的版本：[template/](template/)，在线打开 https://xuyihao061-web.github.io/christmas-tree/template/
+
+送人生成页：https://xuyihao061-web.github.io/christmas-tree/template/make.html

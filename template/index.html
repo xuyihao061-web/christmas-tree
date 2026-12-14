@@ -532,26 +532,36 @@ function shootingStar() {
 /* ---------- text: Merry Christmas from stardust ---------- */
 const textG = new THREE.Group(); camera.add(textG);
 const textU = { uTime: U.uTime, uScale: U.uScale, uT: { value: -1 }, uFrom: { value: new THREE.Vector3() }, uPt: { value: .03 }, uOpacity: { value: 1 }, uG1: { value: new THREE.Color('#ffc75c') }, uG2: { value: new THREE.Color('#fff0c8') }, uG3: { value: new THREE.Color('#ff9a2e') } };
-const NAME = (qs.get('name') || '').slice(0, 8);
-const IT = (qs.get('msg') ?? qs.get('it') ?? 'May the snow bring you peace|and the new year bring you joy.').split('|').map(t => t.trim().slice(0, 40)).filter(Boolean).slice(0, 3);
-let textPts = null, textAspect = .28;
-// handwritten Chinese for the name; only the glyphs actually used are downloaded (unicode-range subsets)
+// what the tree says: everything comes from the link (or, inside the maker page, from postMessage)
+const DEFAULT_MSG = 'May the snow bring you peace|and the new year bring you joy.';
+const cleanLines = v => String(v).split('|').map(t => t.trim().slice(0, 40)).filter(Boolean).slice(0, 3);
+let NAME = (qs.get('name') || '').trim().slice(0, 8);
+let IT = cleanLines(qs.get('msg') ?? qs.get('it') ?? DEFAULT_MSG);
+let SIGN = (qs.get('from') || '').trim().slice(0, 12);
+let textPts = null, textAspect = .28, buildId = 0;
+const hasCJK = t => /[㐀-鿿豈-﫿　-〿＀-￯]/.test(t);
+// handwritten Chinese; only the glyphs actually used are downloaded (unicode-range subsets)
 const ZH_FONTS = {
   xing: ['zhi-mang-xing@5.3.1', 'Zhi Mang Xing'],
   cao: ['liu-jian-mao-cao@5.3.1', 'Liu Jian Mao Cao'],
   long: ['long-cang@5.3.1', 'Long Cang'],
   brush: ['ma-shan-zheng@5.3.2', 'Ma Shan Zheng'],
 };
-const ZH = ZH_FONTS[qs.get('font')] || ZH_FONTS.brush;
-const zhReady = !NAME ? Promise.resolve(null) : (async () => {
+let ZH = ZH_FONTS[qs.get('font')] || ZH_FONTS.brush;
+const zhCss = {};
+async function zhLoad(text) {
+  if (!text) return null;
   try {
-    const l = document.createElement('link'); l.rel = 'stylesheet';
-    l.href = `https://cdn.jsdelivr.net/npm/@fontsource/${ZH[0]}/chinese-simplified-400.css`;
-    await new Promise((ok, no) => { l.onload = ok; l.onerror = no; setTimeout(no, 6000); document.head.appendChild(l); });
-    await Promise.race([document.fonts.load(`150px "${ZH[1]}"`, NAME), new Promise((_, no) => setTimeout(no, 6000))]);
-    return document.fonts.check(`150px "${ZH[1]}"`, NAME) ? `"${ZH[1]}"` : null;
+    if (!zhCss[ZH[0]]) zhCss[ZH[0]] = new Promise((ok, no) => {
+      const l = document.createElement('link'); l.rel = 'stylesheet';
+      l.href = `https://cdn.jsdelivr.net/npm/@fontsource/${ZH[0]}/chinese-simplified-400.css`;
+      l.onload = ok; l.onerror = no; setTimeout(no, 6000); document.head.appendChild(l);
+    });
+    await zhCss[ZH[0]];
+    await Promise.race([document.fonts.load(`150px "${ZH[1]}"`, text), new Promise((_, no) => setTimeout(no, 6000))]);
+    return document.fonts.check(`150px "${ZH[1]}"`, text) ? `"${ZH[1]}"` : null;
   } catch (e) { return null; }
-})();
+}
 const fontReady = (async () => {
   try {
     const f = new FontFace('GreatVibes', 'url(https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.3.1/files/great-vibes-latin-400-normal.woff2)');
@@ -560,61 +570,69 @@ const fontReady = (async () => {
   } catch (e) { return '"Snell Roundhand","Apple Chancery","Brush Script MT",cursive'; }
 })();
 async function buildText() {
-  const fam = await fontReady;
-  // rows: name (brush) / Merry Christmas / Italian lines, then a particle snowflake
-  const TOPH = NAME ? 250 : 0, MERRY = 380, ITL = 175, IT0 = TOPH + MERRY - 20;
-  const W = 1500, H = IT0 + ITL * IT.length + 30, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const id = ++buildId;
+  const fam = await fontReady, zh = await zhLoad([NAME, ...IT, SIGN].filter(hasCJK).join(''));
+  if (id !== buildId) return;
+  const ZHF = zh || '"Kaiti SC","STKaiti","KaiTi","楷体","Songti SC","Noto Serif CJK SC",serif';
+  // rows: name (brush) / Merry Christmas / blessing lines (last one ends with a snowflake) / signature
+  const rows = [];
+  if (NAME) rows.push({ kind: 'name', h: 250, dur: 1, next: .9 });
+  rows.push({ t: 'Merry Christmas', font: `200px ${fam}`, h: 360, dur: 1.6, next: 1.4 });
+  IT.forEach((t, i) => rows.push({ t, font: hasCJK(t) ? `${zh ? 128 : 112}px ${ZHF}` : `150px ${fam}`, lw: hasCJK(t) ? 4 : 3.2, h: 175, dur: 1.5, next: .9, flake: i === IT.length - 1 }));
+  if (SIGN) rows.push({ t: '— ' + SIGN, font: hasCJK(SIGN) ? `${zh ? 100 : 90}px ${ZHF}` : `120px ${fam}`, lw: 3, h: 165, dur: .8, next: 0, right: true });
+  let acc = 0; for (const r of rows) { r.y0 = acc; acc += r.h; }
+  const W = 1500, H = acc + 30, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'round';
-  if (NAME) {
-    const zh = await zhReady;
-    g.font = zh ? `200px ${zh}` : 'bold 130px "Kaiti SC","STKaiti","KaiTi","楷体","Songti SC","Noto Serif CJK SC",serif';
-    g.lineWidth = zh ? 6 : 5;
-    const ch = [...NAME], gap = zh ? 178 : 148, x0 = W / 2 - (ch.length - 1) * gap / 2;
-    ch.forEach((k, i) => { const y = zh ? 135 : 130; g.fillText(k, x0 + i * gap, y); g.strokeText(k, x0 + i * gap, y); });
-  }
-  g.font = `200px ${fam}`;
-  g.fillText('Merry Christmas', W / 2, TOPH + 200);
-  g.font = `150px ${fam}`; g.lineWidth = 3.2;
-  IT.forEach((t, i) => {
-    const y = IT0 + ITL * (i + .5);
-    if (i === IT.length - 1) {                       // last line + a small snowflake after it
-      const tw = g.measureText(t).width, x = W / 2 - 40;
-      g.fillText(t, x, y); g.strokeText(t, x, y);
+  for (const r of rows) {
+    const y = r.y0 + r.h / 2;
+    if (r.kind === 'name') {
+      g.font = zh ? `200px ${ZHF}` : `bold 130px ${ZHF}`; g.lineWidth = zh ? 6 : 5;
+      const ch = [...NAME], cjk = hasCJK(NAME), gap = zh ? 178 : 148;
+      if (cjk) { const x0 = W / 2 - (ch.length - 1) * gap / 2; ch.forEach((k, i) => { g.fillText(k, x0 + i * gap, y + 10); g.strokeText(k, x0 + i * gap, y + 10); }); }
+      else { g.font = `190px ${fam}`; g.lineWidth = 2; g.fillText(NAME, W / 2, y + 10); g.strokeText(NAME, W / 2, y + 10); }
+      continue;
+    }
+    g.font = r.font; g.lineWidth = r.lw || 0;
+    if (r.right) { g.textAlign = 'right'; g.fillText(r.t, W / 2 + 520, y); g.strokeText(r.t, W / 2 + 520, y); g.textAlign = 'center'; continue; }
+    if (r.flake) {                                         // last blessing line + a small particle snowflake after it
+      const tw = g.measureText(r.t).width, x = W / 2 - 40;
+      g.fillText(r.t, x, y); if (r.lw) g.strokeText(r.t, x, y);
       const fx = x + tw / 2 + 70, fy = y - 4, L = 44; g.lineWidth = 7;
       for (let k = 0; k < 6; k++) {
         const a = k * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a);
         g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + ca * L, fy + sa * L); g.stroke();
         for (const s of [-1, 1]) { const b = a + s * .75, m = L * .55; g.beginPath(); g.moveTo(fx + ca * m, fy + sa * m); g.lineTo(fx + ca * m + Math.cos(b) * 17, fy + sa * m + Math.sin(b) * 17); g.stroke(); }
       }
-      g.lineWidth = 3.2;
-    } else { g.fillText(t, W / 2, y); g.strokeText(t, W / 2, y); }
-  });
+      continue;
+    }
+    g.fillText(r.t, W / 2, y); if (r.lw) g.strokeText(r.t, W / 2, y);
+  }
   const d = g.getImageData(0, 0, W, H).data;
   let minX = W, maxX = 0, minY = H, maxY = 0; const pts = [];
   for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) {
     const a = d[(y * W + x) * 4 + 3];
     if (a > 110) { pts.push(x + (R() - .5) * 2, y + (R() - .5) * 2); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
   }
-  const rowOf = y => y < TOPH ? 0 : y < IT0 ? 1 : 2 + Math.min(IT.length - 1, Math.floor((y - IT0) / ITL));
-  const rx = {};
-  for (let i = 0; i < pts.length; i += 2) { const r = rowOf(pts[i + 1]), q = rx[r] || (rx[r] = [W, 0]); q[0] = Math.min(q[0], pts[i]); q[1] = Math.max(q[1], pts[i]); }
-  const RS = [0, NAME ? .9 : 0], RD = [1, 1.6];
-  IT.forEach((_, i) => { RS.push(RS[1] + 1.4 + i * .9); RD.push(1.5); });
+  if (!pts.length) return;
+  const rowOf = y => { let i = 0; while (i < rows.length - 1 && y >= rows[i + 1].y0) i++; return i; };
+  const rx = rows.map(() => [W, 0]);
+  for (let i = 0; i < pts.length; i += 2) { const q = rx[rowOf(pts[i + 1])]; q[0] = Math.min(q[0], pts[i]); q[1] = Math.max(q[1], pts[i]); }
+  let st0 = 0; for (const r of rows) { r.start = st0; st0 += r.next; }
   const tw = maxX - minX, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, n = pts.length / 2;
   textAspect = (maxY - minY) / tw;
   const pos = new Float32Array(n * 3), st = new Float32Array(n * 3), dl = new Float32Array(n), rn = new Float32Array(n), sz = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    const nx = (pts[i * 2] - cx) / tw, ny = -(pts[i * 2 + 1] - cy) / tw, r = rowOf(pts[i * 2 + 1]), q = rx[r];
+    const nx = (pts[i * 2] - cx) / tw, ny = -(pts[i * 2 + 1] - cy) / tw, ri = rowOf(pts[i * 2 + 1]), r = rows[ri], q = rx[ri];
     pos.set([nx, ny, 0], i * 3);
     const a = R() * TAU, b = Math.acos(2 * R() - 1), rr = .03 + R() * .06;
     st.set([Math.sin(b) * Math.cos(a) * rr, Math.cos(b) * rr, Math.sin(b) * Math.sin(a) * rr], i * 3);
-    dl[i] = RS[r] + (pts[i * 2] - q[0]) / Math.max(1, q[1] - q[0]) * RD[r] + R() * .5; rn[i] = R(); sz[i] = .7 + R() * .8 * (R() < .06 ? 2.2 : 1);
+    dl[i] = r.start + (pts[i * 2] - q[0]) / Math.max(1, q[1] - q[0]) * r.dur + R() * .5; rn[i] = R(); sz[i] = .7 + R() * .8 * (R() < .06 ? 2.2 : 1);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aStart', new THREE.BufferAttribute(st, 3));
   geo.setAttribute('aDelay', new THREE.BufferAttribute(dl, 1)); geo.setAttribute('aRand', new THREE.BufferAttribute(rn, 1)); geo.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
-  textPts = new THREE.Points(geo, new THREE.ShaderMaterial({
+  const pts3 = new THREE.Points(geo, new THREE.ShaderMaterial({
     uniforms: textU, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
     vertexShader: `uniform float uTime,uScale,uT,uPt,uOpacity;uniform vec3 uFrom,uG1,uG2,uG3;
     attribute vec3 aStart;attribute float aDelay,aRand,aSize;varying vec3 vC;varying float vA;
@@ -629,8 +647,9 @@ async function buildText() {
     vA=.44*smoothstep(0.,1.,k)*tw*uOpacity*clamp(ps/1.3,0.,1.);}`,
     fragmentShader: `varying vec3 vC;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*4.5)+exp(-r*r*28.)*.5;if(a<.004)discard;gl_FragColor=vec4(vC*a,vA);}`,
   }));
-  textPts.frustumCulled = false; textG.add(textPts);
-  layout();
+  if (textPts) { textG.remove(textPts); textPts.geometry.dispose(); textPts.material.dispose(); }
+  textPts = pts3; textPts.frustumCulled = false; textG.add(textPts);
+  layout(...LA);
 }
 
 /* ---------- live code on the left: the page types out its own source ---------- */
@@ -669,10 +688,11 @@ document.getElementById('codeBtn').addEventListener('click', () => codeEl.classL
 /* ---------- layout ---------- */
 let D = 16, TY = 0, VH = 6, aspect = 1;
 const TEXT_DEPTH = 10;
-function layout() {
-  const w = innerWidth, h = innerHeight;
+let LA = [];
+function layout(w = innerWidth, h = innerHeight, prO) {
+  LA = [w, h, prO];
   aspect = w / h;
-  const pr = Math.min(devicePixelRatio || 1, 2);
+  const pr = prO ?? Math.min(devicePixelRatio || 1, 2);
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   composer.setPixelRatio(pr); composer.setSize(w, h);
   camera.aspect = aspect; camera.updateProjectionMatrix();
@@ -685,7 +705,7 @@ function layout() {
   // so the camera never jumps when the fonts arrive.
   const wide = aspect >= 1.3, phone = aspect < .7, f = wide ? 0 : phone ? .07 : .12;
   if (f) camera.setViewOffset(w, h, f * w, 0, w, h); else camera.clearViewOffset();
-  const TA = (NAME ? .5 : .32) + .24 * IT.length, tTop = 1 - 2 * 60 / h;
+  const TA = (NAME ? .5 : .32) + .24 * IT.length + (SIGN ? .22 : 0), tTop = 1 - 2 * 60 / h;
   let bwN = wide ? .5 : phone ? .98 : .92, bhN = bwN * aspect * TA;
   const maxH = wide ? 1.2 : .64;
   if (bhN > maxH) { bwN *= maxH / bhN; bhN = maxH; }
@@ -709,7 +729,7 @@ function layout() {
   }
   treeMat.uniforms.uGS.value = clamp(D * tf * aspect * 1.3 / 10.5, .5, .85);
 }
-addEventListener('resize', layout);
+addEventListener('resize', () => { if (!exporting) layout(); });
 
 /* ---------- camera choreography ---------- */
 const KEYS = [[0, 6, .8, 0], [1.6, 8, .76, 0], [3.5, 56, .6, -28], [8, 4, 1, 0]];
@@ -734,6 +754,7 @@ const T_LAUNCH = .2, T_BURST = 1.05, T_B0 = 1.9, T_B1 = 7.5, T_STAR = 7.85, T_TE
 const GY = .3;
 let mode = 'tree', morph = 0, squeeze = 0, squeezeT = 0, tiltX = 0;
 const hand = { on: false, x: 0, y: 0 };
+let textT0 = 9, textRate = .9, exporting = false;
 let T = 0, events, nextFw = 0, nextShoot = 0, autoYaw = 0, userYaw = 0, yawVel = 0, bloomKick = 0, textBuilt = false;
 const runners = [0, 1, 2].map(k => ({ ring: -9, f: 0, sp: .5 + k * .09, on: 0, wait: k * 1.6 }));
 const runHeads = runners.map(() => { const s = sprite(glowTex); s.visible = false; tree.add(s); return s; });
@@ -755,7 +776,7 @@ function reset() {
     [10.7, () => launchAt(fwPos(), 'ring', .8)],
   ];
   runners.forEach((r, k) => { r.ring = -9; r.on = 0; r.wait = 10 + k * 1.7; });
-  textU.uT.value = -1; ui.classList.remove('on'); mode = 'tree'; codeReset();
+  textU.uT.value = -1; textT0 = T_TEXT; textRate = .9; ui.classList.remove('on'); mode = 'tree'; codeReset();
   starMat.uniforms.uOpacity.value = 0;
 }
 function launchAt(p, type, s) { launch(p, type, s, .95 + R() * .3); }
@@ -774,7 +795,7 @@ function step(dt) {
   treeMat.uniforms.uMorph.value = morph; treeMat.uniforms.uSqueeze.value = squeeze; treeMat.uniforms.uGY.value = GY;
   // build progress
   const prog = easeSine((T - T_B0) / (T_B1 - T_B0));
-  treeMat.uniforms.uProgress.value = T < T_B0 ? -.1 : prog * 1.02;
+  treeMat.uniforms.uProgress.value = -.22 + prog * 1.24;      // starts below every particle's fly-in window, so nothing shows before the build
   {
     const f = (prog * 1.02 - SP.start) / SP.dur;
     if (T > T_B0 && f > 0 && f < 1.03) {
@@ -841,8 +862,8 @@ function step(dt) {
   flashes.forEach(s => { const u = s.userData; if (!s.visible) return; u.t += dt; const a = Math.exp(-u.t * 9); s.scale.setScalar(u.k * (.5 + u.t * 2)); s.material.opacity = a; if (a < .01) s.visible = false; });
   // text
   if (T > T_TEXT - 1.5 && !textBuilt) { textBuilt = true; buildText(); }
-  if (T > T_TEXT) {
-    textU.uT.value = (T - T_TEXT) * .9;
+  if (T > textT0) {
+    textU.uT.value = (T - textT0) * textRate;
     vtmp.set(0, STAR_Y, 0); tree.localToWorld(vtmp); camera.worldToLocal(vtmp);
     vtmp.multiplyScalar(TEXT_DEPTH / -vtmp.z); vtmp.z = -TEXT_DEPTH;
     vtmp.sub(textG.position).divideScalar(textG.scale.x);
@@ -943,11 +964,82 @@ async function startGestures() {
 document.querySelectorAll('#ui [data-t]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
 document.getElementById('replay').addEventListener('click', reset);
 
-/* ---------- caption from URL ---------- */
+/* ---------- maker page: live preview inside an iframe ---------- */
+const EMBED = qs.has('embed');
+if (EMBED) { ui.style.display = 'none'; codeEl.classList.add('off'); }
+addEventListener('message', e => {
+  const m = e.data;
+  if (e.source !== window.parent || !m || m.type !== 'tree-config' || exporting) return;
+  if (THEMES[m.c] && m.c !== themeName) setTheme(m.c);
+  const next = { name: String(m.name || '').trim().slice(0, 8), it: cleanLines(m.msg ?? DEFAULT_MSG), from: String(m.from || '').trim().slice(0, 12), font: ZH_FONTS[m.font] || ZH_FONTS.brush };
+  if (next.name === NAME && next.it.join('|') === IT.join('|') && next.from === SIGN && next.font === ZH) return;
+  NAME = next.name; IT = next.it; SIGN = next.from; ZH = next.font;
+  layout();
+  if (textBuilt) { textT0 = T; textRate = 2.4; buildText(); }
+});
+
+/* ---------- video export (maker page asks, this frame renders 1080x1920 frame by frame and encodes MP4) ---------- */
+const MARK = 'Particle Christmas Tree';
+function drawMark(g, W, H) {
+  g.save();
+  g.font = '500 30px "Helvetica Neue",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(255,240,215,.55)'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8;
+  g.fillText('✦  ' + MARK + '  ✦', W / 2, H - 70);
+  g.restore();
+}
+async function exportVideo(opt, say) {
+  const W = 1080, H = 1920, FPS = 30, N = Math.round(clamp(+opt.seconds || 20, 8, 30) * FPS);
+  if (!('VideoEncoder' in window)) throw new Error('nocodec');
+  const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs');
+  let codec = null;
+  for (const c of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) {
+    try { if ((await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: 8e6, framerate: FPS })).supported) { codec = c; break; } } catch (e) {}
+  }
+  if (!codec) throw new Error('nocodec');
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H, frameRate: FPS }, fastStart: 'in-memory' });
+  let fail = null;
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { fail = e; } });
+  enc.configure({ codec, width: W, height: H, bitrate: 8e6, framerate: FPS });
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  exporting = true;
+  try {
+    layout(W, H, 1); reset(); morph = 0; squeeze = 0; yawVel = 0; tiltX = 0;
+    for (let i = 0; i < N; i++) {
+      if (fail) throw fail;
+      step(1 / FPS); composer.render();
+      g.drawImage(renderer.domElement, 0, 0, W, H);
+      if (opt.watermark) drawMark(g, W, H);
+      const fr = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      enc.encode(fr, { keyFrame: i % (FPS * 2) === 0 }); fr.close();
+      while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 4));
+      if (i % 6 === 0) { say(i / N); await new Promise(r => setTimeout(r, 0)); }
+    }
+    await enc.flush(); muxer.finalize();
+    return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+  } finally {
+    try { enc.close(); } catch (e) {}
+    exporting = false; layout();
+    if (qs.has('skip')) { while (T < 19) step(1 / 30); textT0 = T - 10; }
+  }
+}
+addEventListener('message', async e => {
+  const m = e.data;
+  if (e.source !== window.parent || !m || m.type !== 'tree-export' || exporting) return;
+  const say = p => parent.postMessage({ type: 'tree-export-progress', p }, '*');
+  try {
+    if (textBuilt && !textPts) await buildText();
+    const blob = await exportVideo(m, say);
+    parent.postMessage({ type: 'tree-export-done', blob }, '*');
+  } catch (err) {
+    parent.postMessage({ type: 'tree-export-error', why: err && err.message === 'nocodec' ? 'nocodec' : String(err) }, '*');
+  }
+});
 
 /* ---------- go ---------- */
 setTheme(themeName, true);
 layout(); reset();
+if (qs.has("skip")) { while (T < 19) step(1 / 30); textT0 = T - 10; }
 window.__started = true;
 const msg = document.getElementById('msg'); msg.style.opacity = 0;
 function frame() { composer.render(); }
@@ -958,7 +1050,7 @@ if (TEST) {
   window.__morph = v => { morph = v; };
 } else {
   let last = performance.now();
-  renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); frame(); });
+  renderer.setAnimationLoop(now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (exporting) return; step(dt); frame(); });
 }
 </script>
 </body>
