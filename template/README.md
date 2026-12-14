@@ -13,6 +13,7 @@
 | `name` | 在 Merry Christmas 上方加一个名字 | `?name=小松子` |
 | `from` | 祝福下面的落款「— 名字」 | `&from=Leo` |
 | `font` | 名字的字体：`brush` 毛笔（默认）、`xing` 行书、`cao` 草书、`long` 手写 | `&font=xing` |
+| `lang` | 页面语言（默认跟随手机语言）：`zh` `zh-Hant` `en` `it` `es` `fr` `de` `pt` `ja` `ko`；没写祝福语时，默认祝福也用这个语言 | `&lang=it` |
 | `c` | 配色：`mix` 粉绿（默认）、`pink`、`gold`、`ice`、`green` | `&c=gold` |
 
 例子：`https://xuyihao061-web.github.io/christmas-tree/template/?name=小松子&c=pink`

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>圣诞树 Merry Christmas</title>
+<title>Merry Christmas</title>
 <meta name="claude:search" content="An animated 3D particle Christmas tree that gathers itself from swirling pink and green particles into fir branches wrapped by a spiral of light, crowned by a flaring star, with fireworks, falling snow and a sparkling Merry Christmas message made of stardust. Drag to spin the tree, tap the sky to launch fireworks, and switch between pink, gold, ice-blue and green. Like the viral code Christmas tree HTML pages.">
 <style>
 html,body{margin:0;height:100%;background:#05030a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -44,19 +44,19 @@ button[aria-pressed=true] .dot{transform:scale(1.5);box-shadow:0 0 12px var(--c)
 <canvas id="c"></canvas>
 <div id="code" aria-hidden="true"><div class="bar"><b></b><b></b><b></b><span>christmas-tree.html</span></div><div id="lines"></div></div>
 <div id="ui">
-  <button data-t="mix" aria-label="粉绿" aria-pressed="false"><i class="dot mix"></i></button>
-  <button data-t="pink" aria-label="粉色" aria-pressed="false"><i class="dot" style="--c:#ff5fae"></i></button>
-  <button data-t="gold" aria-label="金色" aria-pressed="false"><i class="dot" style="--c:#ffc24a"></i></button>
-  <button data-t="ice" aria-label="冰蓝" aria-pressed="false"><i class="dot" style="--c:#6cc6ff"></i></button>
-  <button data-t="green" aria-label="翠绿" aria-pressed="false"><i class="dot" style="--c:#3df09a"></i></button>
-  <button id="codeBtn" aria-label="代码"><svg viewBox="0 0 24 24"><path d="M8 7 3 12l5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 5-3 14"/></svg></button>
-  <button id="hand" aria-label="手势控制"><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M8 11.5 6.6 10a1.6 1.6 0 0 0-2.4 2.1l3.3 4.6A7 7 0 0 0 13.2 20h.6a5 5 0 0 0 5-5V8.5a1.5 1.5 0 0 0-3 0"/></svg></button>
-  <button id="replay" aria-label="重播"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg></button>
+  <button data-t="mix" aria-label="pink & green" aria-pressed="false"><i class="dot mix"></i></button>
+  <button data-t="pink" aria-label="pink" aria-pressed="false"><i class="dot" style="--c:#ff5fae"></i></button>
+  <button data-t="gold" aria-label="gold" aria-pressed="false"><i class="dot" style="--c:#ffc24a"></i></button>
+  <button data-t="ice" aria-label="ice blue" aria-pressed="false"><i class="dot" style="--c:#6cc6ff"></i></button>
+  <button data-t="green" aria-label="green" aria-pressed="false"><i class="dot" style="--c:#3df09a"></i></button>
+  <button id="codeBtn" aria-label="code"><svg viewBox="0 0 24 24"><path d="M8 7 3 12l5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 5-3 14"/></svg></button>
+  <button id="hand" aria-label="hand gestures"><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M8 11.5 6.6 10a1.6 1.6 0 0 0-2.4 2.1l3.3 4.6A7 7 0 0 0 13.2 20h.6a5 5 0 0 0 5-5V8.5a1.5 1.5 0 0 0-3 0"/></svg></button>
+  <button id="replay" aria-label="replay"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg></button>
 </div>
-<div id="cam"><video id="webcam" autoplay playsinline muted></video><p id="camStatus">正在打开摄像头</p></div>
+<div id="cam"><video id="webcam" autoplay playsinline muted></video><p id="camStatus"></p></div>
 <div id="toast" role="status"></div>
 <script>
-setTimeout(()=>{const m=document.getElementById('msg');if(m&&!window.__started)m.textContent='需要联网加载 · 请刷新重试'},15000);
+setTimeout(()=>{const m=document.getElementById('msg');if(!m||window.__started)return;const L=(navigator.language||'en').toLowerCase(),M={zh:'需要联网加载 · 请刷新重试',tw:'需要連網載入 · 請重新整理',it:'Serve una connessione · ricarica la pagina',es:'Necesita conexión · recarga la página',fr:'Connexion nécessaire · recharge la page',de:'Internet nötig · bitte neu laden',pt:'Precisa de internet · recarregue a página',ja:'ネット接続が必要です · 再読み込みしてください',ko:'인터넷 연결이 필요해요 · 새로고침해 주세요'};m.textContent=M[/zh-(tw|hk|mo)|hant/.test(L)?'tw':L.slice(0,2)]||'Needs an internet connection · please reload'},15000);
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -67,6 +67,43 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const TAU = Math.PI * 2;
 const qs = new URLSearchParams(location.search);
+
+/* ---------- language: follows the phone / browser, ?lang= overrides ---------- */
+const LANGS = ['zh', 'zh-Hant', 'en', 'it', 'es', 'fr', 'de', 'pt', 'ja', 'ko'];
+const LANG = (() => {
+  const q = qs.get('lang'); if (LANGS.includes(q)) return q;
+  for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) {
+    const s = String(l).toLowerCase();
+    if (s.startsWith('zh')) return /tw|hk|mo|hant/.test(s) ? 'zh-Hant' : 'zh';
+    if (LANGS.includes(s.slice(0, 2))) return s.slice(0, 2);
+  }
+  return 'en';
+})();
+document.documentElement.lang = LANG;
+const BLESS = {
+  zh: '愿这场雪|替我抱抱你。', 'zh-Hant': '願這場雪|替我抱抱你。',
+  en: 'May the snow bring you peace|and the new year bring you joy.',
+  it: 'Lascia che la neve baci|i tuoi occhi per me.',
+  es: 'Que la nieve te traiga paz|y el año nuevo, alegría.',
+  fr: "Que la neige t'apporte la paix|et la nouvelle année, la joie.",
+  de: 'Möge der Schnee dir Frieden bringen|und das neue Jahr viel Freude.',
+  pt: 'Que a neve te traga paz|e o ano novo, alegria.',
+  ja: 'この雪が|あなたをそっと包みますように。',
+  ko: '이 눈이|당신을 포근히 안아 주기를.',
+};
+const TT_ALL = {
+  zh: ['预览窗口里浏览器不让用摄像头：把 html 文件用电脑上的 Chrome 打开就能用手势。这里可以双击切换星河', '握拳 · 聚拢', '张开 · 星河', '正在打开摄像头', '正在加载手势模型', '把手举到镜头前', '没看到手 · 举到镜头前', '树还在长，稍等一下', '没有找到摄像头', '摄像头被别的应用占用了', '摄像头被拒绝了，在地址栏左边允许后再点一次', '摄像头打不开', '手势模型加载失败（需要联网），鼠标仍可操作'],
+  'zh-Hant': ['預覽視窗裡瀏覽器不讓用相機：用電腦上的 Chrome 打開頁面就能用手勢。這裡可以雙擊切換星河', '握拳 · 聚攏', '張開 · 星河', '正在開啟相機', '正在載入手勢模型', '把手舉到鏡頭前', '沒看到手 · 舉到鏡頭前', '樹還在長，稍等一下', '沒有找到相機', '相機被別的應用程式佔用了', '相機被拒絕了，在網址列左邊允許後再點一次', '相機打不開', '手勢模型載入失敗（需要連網），滑鼠仍可操作'],
+  en: ['The camera is blocked inside this preview. Open the page in Chrome on a computer to use hand gestures; here you can double-tap to switch to the galaxy', 'Fist · gather', 'Open hand · galaxy', 'Opening the camera', 'Loading the hand model', 'Hold your hand up to the camera', 'No hand yet · hold it up to the camera', 'The tree is still growing, one moment', 'No camera found', 'The camera is busy in another app', 'Camera blocked: allow it next to the address bar, then tap again', "Can't open the camera", "Couldn't load the hand model (needs internet); the mouse still works"],
+  it: ['Qui dentro la fotocamera è bloccata. Apri la pagina con Chrome su un computer per usare i gesti; qui tocca due volte per passare alla galassia', 'Pugno · raccogli', 'Mano aperta · galassia', 'Apro la fotocamera', 'Carico il modello della mano', 'Alza la mano davanti alla fotocamera', 'Non vedo la mano · alzala davanti alla fotocamera', "L'albero sta ancora crescendo, un attimo", 'Nessuna fotocamera trovata', "La fotocamera è usata da un'altra app", 'Fotocamera bloccata: consentila accanto alla barra degli indirizzi e tocca di nuovo', 'Impossibile aprire la fotocamera', 'Modello della mano non caricato (serve internet); il mouse funziona comunque'],
+  es: ['La cámara está bloqueada en esta vista previa. Abre la página en Chrome en un ordenador para usar gestos; aquí toca dos veces para cambiar a la galaxia', 'Puño · reunir', 'Mano abierta · galaxia', 'Abriendo la cámara', 'Cargando el modelo de mano', 'Levanta la mano frente a la cámara', 'No veo la mano · levántala frente a la cámara', 'El árbol aún está creciendo, un momento', 'No se encontró cámara', 'Otra app está usando la cámara', 'Cámara bloqueada: permítela junto a la barra de direcciones y vuelve a tocar', 'No se puede abrir la cámara', 'No se pudo cargar el modelo de mano (necesita internet); el ratón sigue funcionando'],
+  fr: ["La caméra est bloquée dans cet aperçu. Ouvre la page dans Chrome sur un ordinateur pour utiliser les gestes ; ici, touche deux fois pour passer à la galaxie", 'Poing · rassembler', 'Main ouverte · galaxie', 'Ouverture de la caméra', 'Chargement du modèle de main', 'Lève la main devant la caméra', 'Pas de main · lève-la devant la caméra', 'Le sapin pousse encore, un instant', 'Aucune caméra trouvée', 'La caméra est utilisée par une autre app', "Caméra bloquée : autorise-la à côté de la barre d'adresse, puis touche à nouveau", "Impossible d'ouvrir la caméra", 'Modèle de main non chargé (internet requis) ; la souris fonctionne toujours'],
+  de: ['Die Kamera ist in dieser Vorschau gesperrt. Öffne die Seite in Chrome am Computer, um Gesten zu nutzen; hier wechselst du mit Doppeltippen zur Galaxie', 'Faust · sammeln', 'Offene Hand · Galaxie', 'Kamera wird geöffnet', 'Handmodell wird geladen', 'Halte deine Hand vor die Kamera', 'Keine Hand zu sehen · halte sie vor die Kamera', 'Der Baum wächst noch, einen Moment', 'Keine Kamera gefunden', 'Die Kamera wird von einer anderen App benutzt', 'Kamera blockiert: neben der Adressleiste erlauben und noch einmal tippen', 'Kamera lässt sich nicht öffnen', 'Handmodell nicht geladen (Internet nötig); die Maus funktioniert weiterhin'],
+  pt: ['A câmera está bloqueada nesta prévia. Abra a página no Chrome de um computador para usar gestos; aqui, toque duas vezes para mudar para a galáxia', 'Punho · reunir', 'Mão aberta · galáxia', 'Abrindo a câmera', 'Carregando o modelo da mão', 'Levante a mão diante da câmera', 'Nenhuma mão · levante-a diante da câmera', 'A árvore ainda está crescendo, um momento', 'Nenhuma câmera encontrada', 'Outro app está usando a câmera', 'Câmera bloqueada: permita ao lado da barra de endereço e toque de novo', 'Não foi possível abrir a câmera', 'Não foi possível carregar o modelo da mão (precisa de internet); o mouse continua funcionando'],
+  ja: ['このプレビューではカメラが使えません。パソコンの Chrome でページを開くとジェスチャーが使えます。ここではダブルタップで銀河に切り替えられます', 'グー · 集める', 'パー · 銀河', 'カメラを起動中', '手のモデルを読み込み中', 'カメラに手をかざしてください', '手が見えません · カメラにかざしてください', 'ツリーはまだ成長中です。少々お待ちください', 'カメラが見つかりません', 'カメラが他のアプリで使用中です', 'カメラがブロックされています。アドレスバーの横で許可してからもう一度タップ', 'カメラを開けません', '手のモデルを読み込めませんでした（ネット接続が必要）。マウスは使えます'],
+  ko: ['이 미리보기에서는 카메라를 쓸 수 없어요. 컴퓨터의 Chrome에서 페이지를 열면 제스처를 쓸 수 있어요. 여기서는 두 번 탭해 은하로 바꿀 수 있어요', '주먹 · 모으기', '손 펴기 · 은하', '카메라 여는 중', '손 인식 모델 불러오는 중', '카메라 앞에 손을 들어 주세요', '손이 안 보여요 · 카메라 앞에 들어 주세요', '트리가 아직 자라는 중이에요. 잠시만요', '카메라를 찾을 수 없어요', '다른 앱이 카메라를 쓰고 있어요', '카메라가 차단됐어요. 주소창 옆에서 허용한 뒤 다시 눌러 주세요', '카메라를 열 수 없어요', '손 인식 모델을 불러오지 못했어요(인터넷 필요). 마우스는 계속 쓸 수 있어요'],
+};
+const TT = Object.fromEntries(['embed', 'tree', 'galaxy', 'opening', 'loading', 'raise', 'nohand', 'growing', 'nocam', 'busycam', 'denied', 'camfail', 'modelfail'].map((k, i) => [k, (TT_ALL[LANG] || TT_ALL.en)[i]]));
 const TEST = qs.has('test');
 let seed = 1224;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -533,13 +570,17 @@ function shootingStar() {
 const textG = new THREE.Group(); camera.add(textG);
 const textU = { uTime: U.uTime, uScale: U.uScale, uT: { value: -1 }, uFrom: { value: new THREE.Vector3() }, uPt: { value: .03 }, uOpacity: { value: 1 }, uG1: { value: new THREE.Color('#ffc75c') }, uG2: { value: new THREE.Color('#fff0c8') }, uG3: { value: new THREE.Color('#ff9a2e') } };
 // what the tree says: everything comes from the link (or, inside the maker page, from postMessage)
-const DEFAULT_MSG = 'May the snow bring you peace|and the new year bring you joy.';
+const DEFAULT_MSG = BLESS[LANG] || BLESS.en;
 const cleanLines = v => String(v).split('|').map(t => t.trim().slice(0, 40)).filter(Boolean).slice(0, 3);
 let NAME = (qs.get('name') || '').trim().slice(0, 8);
 let IT = cleanLines(qs.get('msg') ?? qs.get('it') ?? DEFAULT_MSG);
 let SIGN = (qs.get('from') || '').trim().slice(0, 12);
 let textPts = null, textAspect = .28, buildId = 0;
 const hasCJK = t => /[㐀-鿿豈-﫿　-〿＀-￯]/.test(t);
+const isKana = t => /[\u3040-\u30ff]/.test(t), isHangul = t => /[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]/.test(t);
+const isZh = t => hasCJK(t) && !isKana(t) && !isHangul(t);
+const JAF = '"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif';
+const KOF = '"Nanum Myeongjo","AppleMyungjo","Noto Serif KR","Noto Serif CJK KR",serif';
 // handwritten Chinese; only the glyphs actually used are downloaded (unicode-range subsets)
 const ZH_FONTS = {
   xing: ['zhi-mang-xing@5.3.1', 'Zhi Mang Xing'],
@@ -562,31 +603,46 @@ async function zhLoad(text) {
     return document.fonts.check(`150px "${ZH[1]}"`, text) ? `"${ZH[1]}"` : null;
   } catch (e) { return null; }
 }
-const fontReady = (async () => {
+// script font for Latin, Cyrillic, Greek and Vietnamese text: the stylesheet's unicode-range subsets load only what a text needs
+const LATIN_FALLBACK = '"Snell Roundhand","Apple Chancery","Brush Script MT",cursive';
+const gvCss = new Promise(ok => {
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.3.1/index.css';
+  l.onload = ok; l.onerror = ok; setTimeout(ok, 5000); document.head.appendChild(l);
+});
+async function latinLoad(text) {
   try {
-    const f = new FontFace('GreatVibes', 'url(https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.3.1/files/great-vibes-latin-400-normal.woff2)');
-    await Promise.race([f.load(), new Promise((_, rj) => setTimeout(rj, 5000))]);
-    document.fonts.add(f); return '"GreatVibes"';
-  } catch (e) { return '"Snell Roundhand","Apple Chancery","Brush Script MT",cursive'; }
-})();
+    await gvCss;
+    await Promise.race([document.fonts.load('200px "Great Vibes"', text || 'Merry Christmas'), new Promise((_, no) => setTimeout(no, 5000))]);
+    return document.fonts.check('200px "Great Vibes"', 'Merry Christmas') ? '"Great Vibes"' : LATIN_FALLBACK;
+  } catch (e) { return LATIN_FALLBACK; }
+}
+const fontReady = latinLoad('Merry Christmas');
 async function buildText() {
   const id = ++buildId;
-  const fam = await fontReady, zh = await zhLoad([NAME, ...IT, SIGN].filter(hasCJK).join(''));
+  const all = [NAME, 'Merry Christmas', ...IT, SIGN];
+  const fam = await latinLoad(all.filter(t => t && !hasCJK(t) && !isKana(t) && !isHangul(t)).join(' ')), zh = await zhLoad(all.filter(t => t && isZh(t)).join(''));
   if (id !== buildId) return;
-  const ZHF = zh || '"Kaiti SC","STKaiti","KaiTi","楷体","Songti SC","Noto Serif CJK SC",serif';
+  const ZHF = zh || '"Kaiti SC","STKaiti","KaiTi","楷体","Kaiti TC","BiauKai","DFKai-SB","Songti SC","Noto Serif CJK SC",serif';
+  const fontFor = (t, px) => isKana(t) ? `${Math.round(px * .8)}px ${JAF}` : isHangul(t) ? `${Math.round(px * .8)}px ${KOF}` : hasCJK(t) ? `${Math.round(px * (zh ? .85 : .75))}px ${ZHF}` : `${px}px ${fam}`;
   // rows: name (brush) / Merry Christmas / blessing lines (last one ends with a snowflake) / signature
   const rows = [];
   if (NAME) rows.push({ kind: 'name', h: 250, dur: 1, next: .9 });
   rows.push({ t: 'Merry Christmas', font: `200px ${fam}`, h: 360, dur: 1.6, next: 1.4 });
-  IT.forEach((t, i) => rows.push({ t, font: hasCJK(t) ? `${zh ? 128 : 112}px ${ZHF}` : `150px ${fam}`, lw: hasCJK(t) ? 4 : 3.2, h: 175, dur: 1.5, next: .9, flake: i === IT.length - 1 }));
-  if (SIGN) rows.push({ t: '— ' + SIGN, font: hasCJK(SIGN) ? `${zh ? 100 : 90}px ${ZHF}` : `120px ${fam}`, lw: 3, h: 165, dur: .8, next: 0, right: true });
+  IT.forEach((t, i) => rows.push({ t, font: fontFor(t, 150), lw: hasCJK(t) || isKana(t) || isHangul(t) ? 4 : 3.2, h: 175, dur: 1.5, next: .9, flake: i === IT.length - 1 }));
+  if (SIGN) rows.push({ t: '— ' + SIGN, font: fontFor(SIGN, 120), lw: 3, h: 165, dur: .8, next: 0, right: true });
   let acc = 0; for (const r of rows) { r.y0 = acc; acc += r.h; }
-  const W = 1500, H = acc + 30, c = document.createElement('canvas'); c.width = W; c.height = H;
+  // canvas as wide as the widest line, so long lines (German, French...) never get cut
+  const mc = document.createElement('canvas').getContext('2d'); let wide = 0, blessW = 0;
+  for (const r of rows) { if (r.kind) continue; mc.font = r.font; const w = mc.measureText(r.t).width + (r.flake ? 180 : 0); wide = Math.max(wide, w); if (!r.right && r.t !== 'Merry Christmas') blessW = Math.max(blessW, w); }
+  const W = Math.max(1500, Math.ceil(wide + 240)), H = acc + 30, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const rightX = W / 2 + Math.max(320, Math.min(blessW / 2 - 20, 620));
   const g = c.getContext('2d');
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'round';
   for (const r of rows) {
     const y = r.y0 + r.h / 2;
     if (r.kind === 'name') {
+      if (isKana(NAME) || isHangul(NAME)) { g.font = `600 150px ${isKana(NAME) ? JAF : KOF}`; g.lineWidth = 3; g.fillText(NAME, W / 2, y + 10); g.strokeText(NAME, W / 2, y + 10); continue; }
       g.font = zh ? `200px ${ZHF}` : `bold 130px ${ZHF}`; g.lineWidth = zh ? 6 : 5;
       const ch = [...NAME], cjk = hasCJK(NAME), gap = zh ? 178 : 148;
       if (cjk) { const x0 = W / 2 - (ch.length - 1) * gap / 2; ch.forEach((k, i) => { g.fillText(k, x0 + i * gap, y + 10); g.strokeText(k, x0 + i * gap, y + 10); }); }
@@ -594,7 +650,7 @@ async function buildText() {
       continue;
     }
     g.font = r.font; g.lineWidth = r.lw || 0;
-    if (r.right) { g.textAlign = 'right'; g.fillText(r.t, W / 2 + 520, y); g.strokeText(r.t, W / 2 + 520, y); g.textAlign = 'center'; continue; }
+    if (r.right) { g.textAlign = 'right'; g.fillText(r.t, rightX, y); g.strokeText(r.t, rightX, y); g.textAlign = 'center'; continue; }
     if (r.flake) {                                         // last blessing line + a small particle snowflake after it
       const tw = g.measureText(r.t).width, x = W / 2 - 40;
       g.fillText(r.t, x, y); if (r.lw) g.strokeText(r.t, x, y);
@@ -655,7 +711,7 @@ async function buildText() {
 /* ---------- live code on the left: the page types out its own source ---------- */
 const codeEl = document.getElementById('code'), linesEl = document.getElementById('lines');
 const SRC = (document.querySelector('script[type=module]')?.textContent || '').split('\n')
-  .filter(l => !/[　-鿿＀-￯]/.test(l)).map(l => l.replace(/\t/g, '  ').replace(/\s+$/, ''))
+  .filter(l => !/[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(l)).map(l => l.replace(/\t/g, '  ').replace(/\s+$/, ''))
   .filter((l, i, a) => l || a[i - 1]);
 const TOK = /(\/\/.*|\/\*.*?\*\/)|('(?:[^'\\]|\\.)*'?|"(?:[^"\\]|\\.)*"?|`[^`]*`?)|(\b\d*\.?\d+\b)|\b(const|let|var|function|return|if|else|for|while|new|import|from|await|async|of|in|class|true|false|null|uniform|attribute|varying|float|vec2|vec3|vec4|void)\b|([A-Za-z_$][\w$]*)(?=\s*\()/g;
 const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -915,30 +971,30 @@ addEventListener('keydown', e => {
 const EMBEDDED = window.top !== window.self;
 const toastEl = document.getElementById('toast'); let toastTimer = 0;
 function toast(m, ms = 5000) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), ms); }
-const LABEL = { tree: '握拳 · 聚拢', galaxy: '张开 · 星河' };
+const LABEL = { tree: TT.tree, galaxy: TT.galaxy };
 const camBox = document.getElementById('cam'), camStatus = document.getElementById('camStatus'), video = document.getElementById('webcam');
 let camStarted = false;
 document.getElementById('hand').addEventListener('click', () => {
-  if (EMBEDDED || !navigator.mediaDevices?.getUserMedia) { toast('预览窗口里浏览器不让用摄像头：把 html 文件用电脑上的 Chrome 打开就能用手势。这里可以双击切换星河'); return; }
+  if (EMBEDDED || !navigator.mediaDevices?.getUserMedia) { toast(TT.embed); return; }
   startGestures();
 });
 async function startGestures() {
   if (camStarted) { camBox.classList.toggle('on'); return; }
   camStarted = true; camBox.classList.add('on');
   const fail = m => { camStatus.textContent = m; camStarted = false; hand.on = false; setTimeout(() => camBox.classList.remove('on'), 9000); };
-  try { camStatus.textContent = '正在打开摄像头'; video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } }); }
+  try { camStatus.textContent = TT.opening; video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } }); }
   catch (err) {
     const n = err?.name || 'Error';
-    return fail(n === 'NotFoundError' ? '没有找到摄像头' : n === 'NotReadableError' ? '摄像头被别的应用占用了' : n === 'NotAllowedError' || n === 'SecurityError' ? '摄像头被拒绝了，在地址栏左边允许后再点一次' : '摄像头打不开');
+    return fail(n === 'NotFoundError' ? TT.nocam : n === 'NotReadableError' ? TT.busycam : n === 'NotAllowedError' || n === 'SecurityError' ? TT.denied : TT.camfail);
   }
-  camStatus.textContent = '正在加载手势模型';
+  camStatus.textContent = TT.loading;
   let lm;
   try {
     const { FilesetResolver, HandLandmarker } = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/vision_bundle.mjs');
     const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm');
     lm = await HandLandmarker.createFromOptions(vision, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' }, runningMode: 'VIDEO', numHands: 1 });
-  } catch (err) { video.srcObject?.getTracks().forEach(t => t.stop()); return fail('手势模型加载失败（需要联网），鼠标仍可操作'); }
-  camStatus.textContent = '把手举到镜头前';
+  } catch (err) { video.srcObject?.getTracks().forEach(t => t.stop()); return fail(TT.modelfail); }
+  camStatus.textContent = TT.raise;
   let last = -1, cand = null, streak = 0;
   const loop = () => {
     requestAnimationFrame(loop);
@@ -946,7 +1002,7 @@ async function startGestures() {
     last = video.currentTime;
     let res; try { res = lm.detectForVideo(video, performance.now()); } catch { return; }
     const h = res.landmarks?.[0];
-    if (!h) { hand.on = false; squeezeT = 0; cand = null; streak = 0; camStatus.textContent = '没看到手 · 举到镜头前'; return; }
+    if (!h) { hand.on = false; squeezeT = 0; cand = null; streak = 0; camStatus.textContent = TT.nohand; return; }
     const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), size = d(h[9], h[0]);
     if (size < .02) { hand.on = false; return; }
     hand.on = true; hand.x += (-(h[9].x - .5) * 2 - hand.x) * .25; hand.y += ((h[9].y - .5) * 2 - hand.y) * .25;
@@ -957,7 +1013,7 @@ async function startGestures() {
     if (g && g === cand) streak++; else { cand = g; streak = g ? 1 : 0; }
     squeezeT = g === 'tree' && streak >= 4 ? 1 : 0;
     if (g && streak === 4) setMode(g);
-    camStatus.textContent = T < T_STAR + 1 ? '树还在长，稍等一下' : LABEL[mode];
+    camStatus.textContent = T < T_STAR + 1 ? TT.growing : LABEL[mode];
   };
   loop();
 }

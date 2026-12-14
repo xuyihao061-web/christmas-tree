@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-tree="index.html">
+<html lang="en" data-tree="index.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>送一棵圣诞树</title>
+<title>Merry Christmas · tree maker</title>
 <meta name="claude:search" content="A maker page for gifting an animated particle Christmas tree: type who it is for, a short blessing and a signature, pick a colour, and watch the tree update live beside the form. It then gives a link and a QR code to send. Like an e-card or greeting card generator.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ma-shan-zheng@5.3.2/chinese-simplified-400.css">
@@ -26,6 +26,10 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);heigh
 aside{overflow:auto;padding:30px clamp(20px,3vw,42px) 44px;border-left:1px solid var(--line);background:radial-gradient(130% 55% at 100% 0,#3a0f2c40,transparent 70%)}
 .eyebrow{margin:0;font:400 30px/1 "Great Vibes",cursive;color:var(--gold);text-shadow:0 0 16px #f1c87866}
 h1{margin:2px 0 6px;font:400 44px/1.15 "Ma Shan Zheng","Kaiti SC","STKaiti",serif;letter-spacing:.06em}
+html.latin h1{font:400 46px/1.1 "Great Vibes",cursive;letter-spacing:0;color:var(--gold);text-shadow:0 0 16px #f1c87866}
+html.latin .eyebrow{display:none}
+html.ja h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:34px;letter-spacing:.04em}
+html.ko h1{font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-size:34px;letter-spacing:0}
 .sub{margin:0 0 8px;color:var(--dim);font-size:14px}
 label{display:block;margin:24px 0 4px;font-size:13px;color:var(--dim);letter-spacing:.06em}
 input,textarea{display:block;width:100%;background:transparent;border:0;border-bottom:1px solid #ffffff38;font-size:17px;padding:8px 0;outline:none;resize:none;transition:border-color .3s;line-height:1.55}
@@ -43,42 +47,38 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 @media (max-width:820px){main{grid-template-columns:1fr;height:auto}#pv{height:58vh;min-height:360px}aside{border-left:0;border-top:1px solid var(--line)}}
 </style>
 <main>
-  <section id="pv" aria-label="预览"><iframe title="圣诞树预览" allow="camera"></iframe><div id="busy" hidden><b>正在生成视频</b><span id="busyp">0%</span></div></section>
+  <section id="pv" aria-label="preview"><iframe title="Christmas tree preview" allow="camera"></iframe><div id="busy" hidden><b data-i="busy"></b><span id="busyp">0%</span></div></section>
   <aside>
     <p class="eyebrow">Merry Christmas</p>
-    <h1>送一棵圣诞树</h1>
-    <p class="sub">写下名字和想说的话，树会跟着变。</p>
+    <h1 data-i="title"></h1>
+    <p class="sub" data-i="sub"></p>
 
-    <label for="name">送给谁</label>
-    <input id="name" maxlength="8" placeholder="比如：小松子" autocomplete="off">
+    <label for="name" data-i="name"></label>
+    <input id="name" maxlength="8" data-ph="namePh" autocomplete="off">
 
-    <label for="msg">想说的话（最多三行）</label>
+    <label for="msg" data-i="msg"></label>
     <textarea id="msg" rows="3"></textarea>
-    <div class="chips" id="presets">
-      <button type="button" data-p="en" aria-pressed="true">English</button>
-      <button type="button" data-p="it" aria-pressed="false">Italiano</button>
-      <button type="button" data-p="zh" aria-pressed="false">中文</button>
-    </div>
+    <div class="chips" id="presets"></div>
 
-    <label for="from">落款</label>
-    <input id="from" maxlength="12" placeholder="你的名字（可以不写）" autocomplete="off">
+    <label for="from" data-i="from"></label>
+    <input id="from" maxlength="12" data-ph="fromPh" autocomplete="off">
 
-    <label>颜色</label>
+    <label data-i="color"></label>
     <div class="dots" id="colors">
-      <button type="button" data-c="mix" aria-label="粉绿" aria-pressed="true"><i class="mix"></i></button>
-      <button type="button" data-c="pink" aria-label="粉色" aria-pressed="false"><i style="--c:#ff5fae"></i></button>
-      <button type="button" data-c="gold" aria-label="金色" aria-pressed="false"><i style="--c:#ffc24a"></i></button>
-      <button type="button" data-c="ice" aria-label="冰蓝" aria-pressed="false"><i style="--c:#6cc6ff"></i></button>
-      <button type="button" data-c="green" aria-label="翠绿" aria-pressed="false"><i style="--c:#3df09a"></i></button>
+      <button type="button" data-c="mix" aria-label="pink & green" aria-pressed="true"><i class="mix"></i></button>
+      <button type="button" data-c="pink" aria-label="pink" aria-pressed="false"><i style="--c:#ff5fae"></i></button>
+      <button type="button" data-c="gold" aria-label="gold" aria-pressed="false"><i style="--c:#ffc24a"></i></button>
+      <button type="button" data-c="ice" aria-label="ice blue" aria-pressed="false"><i style="--c:#6cc6ff"></i></button>
+      <button type="button" data-c="green" aria-label="green" aria-pressed="false"><i style="--c:#3df09a"></i></button>
     </div>
 
     <div id="fontRow" hidden>
-      <label>中文字体</label>
+      <label data-i="zhFont"></label>
       <div class="chips" id="fonts">
-        <button type="button" data-f="brush" aria-pressed="true">毛笔</button>
-        <button type="button" data-f="xing" aria-pressed="false">行书</button>
-        <button type="button" data-f="cao" aria-pressed="false">草书</button>
-        <button type="button" data-f="long" aria-pressed="false">手写</button>
+        <button type="button" data-f="brush" aria-pressed="true" data-i="fBrush"></button>
+        <button type="button" data-f="xing" aria-pressed="false" data-i="fXing"></button>
+        <button type="button" data-f="cao" aria-pressed="false" data-i="fCao"></button>
+        <button type="button" data-f="long" aria-pressed="false" data-i="fLong"></button>
       </div>
     </div>
   </aside>
@@ -97,17 +97,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #qrwrap p{margin:0 0 10px;color:var(--dim);font-size:13px}
 #tip{color:var(--gold);font-size:13px;min-height:1.6em;margin:8px 0 0}
 </style>
-<section id="out" aria-label="发送">
+<section id="out" aria-label="send">
   <p id="url"></p>
   <div class="row">
-    <button type="button" class="btn pri" id="copy">复制链接</button>
-    <button type="button" class="btn" id="share" hidden>分享</button>
-    <a class="btn" id="open" target="_blank" rel="noopener">打开看看</a>
+    <button type="button" class="btn pri" id="copy" data-i="copy"></button>
+    <button type="button" class="btn" id="share" hidden data-i="share"></button>
+    <a class="btn" id="open" target="_blank" rel="noopener" data-i="open"></a>
   </div>
   <p id="tip" role="status"></p>
   <div id="qrwrap">
     <div id="qr"></div>
-    <div><p>对方扫码，或者点开链接，会从烟花开始完整播放一遍。</p><button type="button" class="btn" id="saveqr">保存二维码</button></div>
+    <div><p data-i="qrNote"></p><button type="button" class="btn" id="saveqr" data-i="saveQr"></button></div>
   </div>
 </section>
 
@@ -122,20 +122,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 #unlock input{flex:1 1 140px;font-size:16px}
 .btn[disabled]{opacity:.5;cursor:default}
 </style>
-<section id="vid" aria-label="视频">
-  <h2>做成视频</h2>
-  <p class="note">竖屏 1080×1920，20 秒，发朋友圈、抖音、Instagram 都合适。视频在你自己的设备上生成，不上传。</p>
-  <button type="button" class="btn pri" id="exp">生成视频</button> <span id="left" class="note"></span>
+<section id="vid" aria-label="video">
+  <h2 data-i="vidH"></h2>
+  <p class="note" data-i="vidNote"></p>
+  <button type="button" class="btn pri" id="exp" data-i="gen"></button> <span id="left" class="note"></span>
   <div id="unlock" hidden>
-    <a class="btn" id="buy" target="_blank" rel="noopener">去掉水印</a>
-    <input id="code" placeholder="输入解锁码" autocomplete="off" aria-label="解锁码">
-    <button type="button" class="btn" id="unlockBtn">解锁</button>
+    <a class="btn" id="buy" target="_blank" rel="noopener" data-i="removeWm"></a>
+    <input id="code" data-ph="codePh" autocomplete="off">
+    <button type="button" class="btn" id="unlockBtn" data-i="unlock"></button>
   </div>
   <div id="bar" hidden><i></i></div>
   <video id="vprev" playsinline muted loop controls hidden></video>
   <div class="row" id="vact" hidden>
-    <a class="btn pri" id="vdl" download="christmas-tree.mp4">下载视频</a>
-    <button type="button" class="btn" id="vshare" hidden>保存到相册 / 分享</button>
+    <a class="btn pri" id="vdl" download="christmas-tree.mp4" data-i="dl"></a>
+    <button type="button" class="btn" id="vshare" hidden data-i="saveShare"></button>
   </div>
 </section>
 
@@ -144,21 +144,62 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   const $ = s => document.querySelector(s);
   // move the send section into the side panel (kept separate above so the page draws top to bottom)
   $('aside').appendChild($('#out')); $('aside').appendChild($('#vid'));
+
+  // ---- language: follows the phone / browser, ?lang= overrides ----
+  const LANGS = ['zh', 'zh-Hant', 'en', 'it', 'es', 'fr', 'de', 'pt', 'ja', 'ko'];
+  const LANG = (() => {
+    const q = new URLSearchParams(location.search).get('lang'); if (LANGS.includes(q)) return q;
+    for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])) {
+      const s = String(l).toLowerCase();
+      if (s.startsWith('zh')) return /tw|hk|mo|hant/.test(s) ? 'zh-Hant' : 'zh';
+      if (LANGS.includes(s.slice(0, 2))) return s.slice(0, 2);
+    }
+    return 'en';
+  })();
+  const NATIVE = { zh: '中文', 'zh-Hant': '繁體中文', en: 'English', it: 'Italiano', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', ja: '日本語', ko: '한국어' };
   const DEF = {
+    zh: '愿这场雪\n替我抱抱你。', 'zh-Hant': '願這場雪\n替我抱抱你。',
     en: 'May the snow bring you peace\nand the new year bring you joy.',
     it: 'Lascia che la neve baci\ni tuoi occhi per me.',
-    zh: '愿这场雪\n替我抱抱你。',
+    es: 'Que la nieve te traiga paz\ny el año nuevo, alegría.',
+    fr: "Que la neige t'apporte la paix\net la nouvelle année, la joie.",
+    de: 'Möge der Schnee dir Frieden bringen\nund das neue Jahr viel Freude.',
+    pt: 'Que a neve te traga paz\ne o ano novo, alegria.',
+    ja: 'この雪が\nあなたをそっと包みますように。',
+    ko: '이 눈이\n당신을 포근히 안아 주기를.',
   };
+  const K = ['title', 'sub', 'name', 'namePh', 'msg', 'from', 'fromPh', 'color', 'zhFont', 'fBrush', 'fXing', 'fCao', 'fLong', 'copy', 'share', 'open', 'qrNote', 'saveQr', 'vidH', 'vidNote', 'gen', 'regen', 'generating', 'busy', 'removeWm', 'codePh', 'unlock', 'dl', 'saveShare', 'tCopied', 'tSelect', 'tQr', 'tVid', 'tFail', 'tNoCodec', 'tBadCode', 'tUsed', 'tUnlocked', 'left', 'shareName', 'shareAny'];
+  const L10N = {
+    zh: ['送一棵圣诞树', '写下名字和想说的话，树会跟着变。', '送给谁', '比如：小松子', '想说的话（最多三行）', '落款', '你的名字（可以不写）', '颜色', '中文字体', '毛笔', '行书', '草书', '手写', '复制链接', '分享', '打开看看', '对方扫码，或者点开链接，会从烟花开始完整播放一遍。', '保存二维码', '做成视频', '竖屏 1080×1920，20 秒，适合发到社交平台。视频在你自己的设备上生成，不上传。', '生成视频', '重新生成', '生成中…', '正在生成视频', '去掉水印', '输入解锁码', '解锁', '下载视频', '保存到相册 / 分享', '链接已复制，发给 TA 吧', '已选中链接，长按或 Ctrl+C 复制', '二维码已保存', '视频做好了', '生成失败了，再试一次', '这个浏览器不支持导出视频，换电脑上的 Chrome 或新版 Safari 试试', '解锁码不对，再检查一下', '这个解锁码已经用过了', '已解锁：接下来 {n} 个视频不带水印', '无水印还剩 {n} 次', '送给{name}的一棵圣诞树', '送你一棵圣诞树'],
+    'zh-Hant': ['送一棵聖誕樹', '寫下名字和想說的話，樹會跟著變。', '送給誰', '比如：小松子', '想說的話（最多三行）', '落款', '你的名字（可以不寫）', '顏色', '中文字體', '毛筆', '行書', '草書', '手寫', '複製連結', '分享', '打開看看', '對方掃碼，或者點開連結，會從煙火開始完整播放一遍。', '儲存 QR 碼', '做成影片', '直式 1080×1920，20 秒，適合發到社群平台。影片在你自己的裝置上生成，不會上傳。', '生成影片', '重新生成', '生成中…', '正在生成影片', '去掉浮水印', '輸入解鎖碼', '解鎖', '下載影片', '儲存到相簿 / 分享', '連結已複製，傳給 TA 吧', '已選取連結，長按或 Ctrl+C 複製', 'QR 碼已儲存', '影片做好了', '生成失敗了，再試一次', '這個瀏覽器不支援匯出影片，換電腦上的 Chrome 或新版 Safari 試試', '解鎖碼不對，再檢查一下', '這個解鎖碼已經用過了', '已解鎖：接下來 {n} 支影片不帶浮水印', '無浮水印還剩 {n} 次', '送給{name}的一棵聖誕樹', '送你一棵聖誕樹'],
+    en: ['Send a Christmas tree', 'Write a name and a few words. The tree changes as you type.', 'For', 'e.g. Emma', 'Your message (up to 3 lines)', 'From', 'Your name (optional)', 'Colour', 'Chinese font', 'Brush', 'Running', 'Cursive', 'Handwritten', 'Copy link', 'Share', 'Open it', 'Scan the code or open the link: it plays from the very first firework.', 'Save QR code', 'Make it a video', 'Vertical 1080×1920, 20 seconds, ready for social media. Made on your own device, nothing is uploaded.', 'Make video', 'Make again', 'Making…', 'Making your video', 'Remove watermark', 'Unlock code', 'Unlock', 'Download video', 'Save / share', 'Link copied. Send it!', 'Link selected: press Ctrl+C or long-press to copy', 'QR code saved', 'Your video is ready', 'Something went wrong, try again', "This browser can't export video. Try Chrome on a computer or a recent Safari", "That code doesn't look right", 'This code has already been used', 'Unlocked: your next {n} videos have no watermark', '{n} watermark-free videos left', 'A Christmas tree for {name}', 'A Christmas tree for you'],
+    it: ['Regala un albero di Natale', "Scrivi un nome e due parole: l'albero cambia mentre scrivi.", 'Per', 'es. Giulia', 'Il tuo messaggio (massimo 3 righe)', 'Da', 'Il tuo nome (facoltativo)', 'Colore', 'Font cinese', 'Pennello', 'Semicorsivo', 'Corsivo', 'A mano', 'Copia link', 'Condividi', 'Aprilo', "Inquadra il codice o apri il link: parte dal primo fuoco d'artificio.", 'Salva QR', 'Fanne un video', 'Verticale 1080×1920, 20 secondi, pronto per i social. Creato sul tuo dispositivo, niente viene caricato.', 'Crea video', 'Crea di nuovo', 'Creazione…', 'Sto creando il video', 'Togli la filigrana', 'Codice di sblocco', 'Sblocca', 'Scarica video', 'Salva / condividi', 'Link copiato, mandalo!', 'Link selezionato: premi Ctrl+C o tieni premuto per copiare', 'QR salvato', 'Il video è pronto', 'Qualcosa è andato storto, riprova', 'Questo browser non può esportare video: prova Chrome su computer o Safari aggiornato', 'Il codice non è corretto', 'Questo codice è già stato usato', 'Sbloccato: i prossimi {n} video sono senza filigrana', 'Ancora {n} video senza filigrana', 'Un albero di Natale per {name}', 'Un albero di Natale per te'],
+    es: ['Regala un árbol de Navidad', 'Escribe un nombre y unas palabras: el árbol cambia mientras escribes.', 'Para', 'p. ej. Lucía', 'Tu mensaje (hasta 3 líneas)', 'De', 'Tu nombre (opcional)', 'Color', 'Fuente china', 'Pincel', 'Semicursiva', 'Cursiva', 'A mano', 'Copiar enlace', 'Compartir', 'Abrirlo', 'Escanea el código o abre el enlace: empieza desde el primer fuego artificial.', 'Guardar QR', 'Conviértelo en vídeo', 'Vertical 1080×1920, 20 segundos, listo para redes sociales. Se crea en tu dispositivo, no se sube nada.', 'Crear vídeo', 'Crear de nuevo', 'Creando…', 'Creando tu vídeo', 'Quitar marca de agua', 'Código de desbloqueo', 'Desbloquear', 'Descargar vídeo', 'Guardar / compartir', 'Enlace copiado, ¡envíalo!', 'Enlace seleccionado: pulsa Ctrl+C o mantén pulsado para copiar', 'QR guardado', 'Tu vídeo está listo', 'Algo salió mal, inténtalo de nuevo', 'Este navegador no puede exportar vídeo: prueba Chrome en un ordenador o un Safari reciente', 'Ese código no es correcto', 'Este código ya se ha usado', 'Desbloqueado: tus próximos {n} vídeos no llevan marca de agua', 'Te quedan {n} vídeos sin marca de agua', 'Un árbol de Navidad para {name}', 'Un árbol de Navidad para ti'],
+    fr: ['Offre un sapin de Noël', 'Écris un prénom et quelques mots : le sapin change pendant que tu écris.', 'Pour', 'ex. Chloé', 'Ton message (3 lignes max.)', 'De', 'Ton prénom (facultatif)', 'Couleur', 'Police chinoise', 'Pinceau', 'Semi-cursive', 'Cursive', 'Manuscrite', 'Copier le lien', 'Partager', "L'ouvrir", "Scanne le code ou ouvre le lien : tout commence par le premier feu d'artifice.", 'Enregistrer le QR', 'En faire une vidéo', "Format vertical 1080×1920, 20 secondes, prête pour les réseaux. Créée sur ton appareil, rien n'est envoyé.", 'Créer la vidéo', 'Recréer', 'Création…', 'Création de ta vidéo', 'Retirer le filigrane', 'Code de déblocage', 'Débloquer', 'Télécharger la vidéo', 'Enregistrer / partager', 'Lien copié, envoie-le !', 'Lien sélectionné : Ctrl+C ou appui long pour copier', 'QR enregistré', 'Ta vidéo est prête', 'Un problème est survenu, réessaie', 'Ce navigateur ne peut pas exporter de vidéo : essaie Chrome sur ordinateur ou un Safari récent', "Ce code n'est pas valide", 'Ce code a déjà été utilisé', 'Débloqué : tes {n} prochaines vidéos sont sans filigrane', 'Encore {n} vidéos sans filigrane', 'Un sapin de Noël pour {name}', 'Un sapin de Noël pour toi'],
+    de: ['Verschenke einen Weihnachtsbaum', 'Schreib einen Namen und ein paar Worte. Der Baum ändert sich beim Tippen.', 'Für', 'z. B. Lena', 'Deine Nachricht (bis zu 3 Zeilen)', 'Von', 'Dein Name (optional)', 'Farbe', 'Chinesische Schrift', 'Pinsel', 'Halbkursiv', 'Kursiv', 'Handschrift', 'Link kopieren', 'Teilen', 'Öffnen', 'Code scannen oder Link öffnen: Alles beginnt mit dem ersten Feuerwerk.', 'QR-Code speichern', 'Als Video', 'Hochformat 1080×1920, 20 Sekunden, fertig für Social Media. Wird auf deinem Gerät erstellt, nichts wird hochgeladen.', 'Video erstellen', 'Neu erstellen', 'Wird erstellt…', 'Dein Video wird erstellt', 'Wasserzeichen entfernen', 'Freischaltcode', 'Freischalten', 'Video herunterladen', 'Speichern / teilen', 'Link kopiert. Schick ihn los!', 'Link markiert: Strg+C oder lange drücken zum Kopieren', 'QR-Code gespeichert', 'Dein Video ist fertig', 'Etwas ist schiefgelaufen, versuch es noch einmal', 'Dieser Browser kann kein Video exportieren. Probier Chrome am Computer oder ein aktuelles Safari', 'Der Code stimmt nicht', 'Dieser Code wurde schon verwendet', 'Freigeschaltet: deine nächsten {n} Videos ohne Wasserzeichen', 'Noch {n} Videos ohne Wasserzeichen', 'Ein Weihnachtsbaum für {name}', 'Ein Weihnachtsbaum für dich'],
+    pt: ['Ofereça uma árvore de Natal', 'Escreva um nome e algumas palavras: a árvore muda enquanto você escreve.', 'Para', 'ex. Ana', 'Sua mensagem (até 3 linhas)', 'De', 'Seu nome (opcional)', 'Cor', 'Fonte chinesa', 'Pincel', 'Semicursiva', 'Cursiva', 'Manuscrita', 'Copiar link', 'Compartilhar', 'Abrir', 'Escaneie o código ou abra o link: começa pelo primeiro fogo de artifício.', 'Salvar QR', 'Transformar em vídeo', 'Vertical 1080×1920, 20 segundos, pronto para as redes. Feito no seu aparelho, nada é enviado.', 'Criar vídeo', 'Criar de novo', 'Criando…', 'Criando seu vídeo', "Remover marca d'água", 'Código de desbloqueio', 'Desbloquear', 'Baixar vídeo', 'Salvar / compartilhar', 'Link copiado, envie!', 'Link selecionado: Ctrl+C ou toque longo para copiar', 'QR salvo', 'Seu vídeo está pronto', 'Algo deu errado, tente de novo', 'Este navegador não exporta vídeo: tente o Chrome no computador ou um Safari recente', 'Esse código não está certo', 'Este código já foi usado', "Desbloqueado: seus próximos {n} vídeos saem sem marca d'água", "Restam {n} vídeos sem marca d'água", 'Uma árvore de Natal para {name}', 'Uma árvore de Natal para você'],
+    ja: ['クリスマスツリーを贈ろう', '名前とひとことを書くと、ツリーがすぐに変わります。', '贈る相手', '例：さくら', 'メッセージ（3行まで）', '差出人', 'あなたの名前（任意）', '色', '中国語フォント', '毛筆', '行書', '草書', '手書き', 'リンクをコピー', '共有', '開いてみる', 'コードを読み取るかリンクを開くと、最初の花火から再生されます。', 'QRコードを保存', '動画にする', '縦型 1080×1920・20秒、SNSにそのまま投稿できます。動画はあなたの端末で作られ、アップロードされません。', '動画を作る', 'もう一度作る', '作成中…', '動画を作成中', '透かしを消す', '解除コード', '解除', '動画をダウンロード', '保存 / 共有', 'リンクをコピーしました。送ってみよう', 'リンクを選択しました。Ctrl+C か長押しでコピー', 'QRコードを保存しました', '動画ができました', 'うまくいきませんでした。もう一度どうぞ', 'このブラウザは動画を書き出せません。パソコンの Chrome か新しい Safari でお試しください', 'コードが正しくありません', 'このコードは使用済みです', '解除しました：次の {n} 本は透かしなし', '透かしなしあと {n} 本', '{name}へのクリスマスツリー', 'あなたへのクリスマスツリー'],
+    ko: ['크리스마스 트리를 선물하세요', '이름과 한마디를 적으면 트리가 바로 바뀌어요.', '받는 사람', '예: 지민', '메시지 (최대 3줄)', '보내는 사람', '내 이름 (선택)', '색상', '중국어 글꼴', '붓글씨', '행서', '초서', '손글씨', '링크 복사', '공유', '열어 보기', '코드를 스캔하거나 링크를 열면 첫 불꽃놀이부터 재생돼요.', 'QR 코드 저장', '영상으로 만들기', '세로 1080×1920, 20초, SNS에 바로 올릴 수 있어요. 내 기기에서 만들어지고 업로드되지 않아요.', '영상 만들기', '다시 만들기', '만드는 중…', '영상을 만드는 중', '워터마크 없애기', '잠금 해제 코드', '해제', '영상 다운로드', '저장 / 공유', '링크를 복사했어요. 보내 보세요', '링크를 선택했어요. Ctrl+C 또는 길게 눌러 복사하세요', 'QR 코드를 저장했어요', '영상이 준비됐어요', '문제가 생겼어요. 다시 시도해 주세요', '이 브라우저는 영상을 내보낼 수 없어요. 컴퓨터의 Chrome이나 최신 Safari를 써 보세요', '코드가 맞지 않아요', '이미 사용된 코드예요', '해제됐어요: 다음 {n}개 영상은 워터마크가 없어요', '워터마크 없는 영상 {n}개 남음', '{name}에게 보내는 크리스마스 트리', '당신에게 보내는 크리스마스 트리'],
+  };
+  const T = Object.fromEntries(K.map((k, i) => [k, (L10N[LANG] || L10N.en)[i]]));
+  const fill = (str, o) => str.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+  document.documentElement.lang = LANG;
+  document.documentElement.classList.add(LANG.startsWith('zh') ? 'zh' : LANG === 'ja' ? 'ja' : LANG === 'ko' ? 'ko' : 'latin');
+  document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = T[el.dataset.i]; });
+  document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = T[el.dataset.ph]; el.setAttribute('aria-label', T[el.dataset.ph]); });
+  const PRE = [...new Set([LANG, 'en', 'it', 'zh'])];
+  $('#presets').innerHTML = PRE.map((k, i) => `<button type="button" data-p="${k}" aria-pressed="${i === 0}">${NATIVE[k]}</button>`).join('');
   const TREE = document.documentElement.dataset.tree || 'index.html';
   const PUBLIC = 'https://xuyihao061-web.github.io/christmas-tree/template/';
   const base = location.hostname.endsWith('github.io') ? new URL('./', location.href).href : PUBLIC;
-  const st = { name: '', msg: DEF.en, from: '', c: 'mix', font: 'brush' };
-  const cjk = t => /[㐀-鿿]/.test(t);
+  const st = { name: '', msg: DEF[LANG] || DEF.en, from: '', c: 'mix', font: 'brush' };
+  const cjk = t => /[\u3400-\u9fff]/.test(t) && !/[\u3040-\u30ff\uac00-\ud7af]/.test(t);
   const lines = () => st.msg.split('\n').map(s => s.trim().slice(0, 40)).filter(Boolean).slice(0, 3).join('|');
   function params() {
     const p = new URLSearchParams(), m = lines();
     if (st.name.trim()) p.set('name', st.name.trim());
-    if (m !== DEF.en.replace('\n', '|')) p.set('msg', m);
+    p.set('msg', m);
     if (st.from.trim()) p.set('from', st.from.trim());
     if (st.c !== 'mix') p.set('c', st.c);
     if (st.font !== 'brush' && cjk(st.name + st.from + m)) p.set('font', st.font);
@@ -173,7 +214,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   frame.addEventListener('load', () => setTimeout(send, 300));
   function update() {
     const L = link();
-    $('#url').textContent = decodeURIComponent(L);
+    $('#url').textContent = decodeURIComponent(L.replace(/\+/g, '%20'));
     $('#open').href = L;
     $('#fontRow').hidden = !cjk(st.name + st.from + lines());
     clearTimeout(timer);
@@ -204,12 +245,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   // send
   const tip = m => { $('#tip').textContent = m; clearTimeout(tip.t); tip.t = setTimeout(() => $('#tip').textContent = '', 2600); };
   $('#copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(link()); tip('链接已复制，发给 TA 吧'); }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('#url')); getSelection().removeAllRanges(); getSelection().addRange(r); tip('已选中链接，长按或 Ctrl+C 复制'); }
+    try { await navigator.clipboard.writeText(link()); tip(T.tCopied); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('#url')); getSelection().removeAllRanges(); getSelection().addRange(r); tip(T.tSelect); }
   });
   if (navigator.share) {
     $('#share').hidden = false;
-    $('#share').addEventListener('click', () => navigator.share({ title: 'Merry Christmas', text: st.name ? `送给${st.name}的一棵圣诞树` : '送你一棵圣诞树', url: link() }).catch(() => {}));
+    $('#share').addEventListener('click', () => navigator.share({ title: 'Merry Christmas', text: st.name ? fill(T.shareName, { name: st.name }) : T.shareAny, url: link() }).catch(() => {}));
   }
 
   // QR code (dark modules on a cream card so every scanner reads it)
@@ -221,7 +262,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     mods = { n, pad, S, dark: (y, x) => q.isDark(y, x) };
     let d = '';
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + pad} ${y + pad}h1v1h-1z`;
-    $('#qr').innerHTML = `<svg viewBox="0 0 ${S} ${S}" shape-rendering="crispEdges" role="img" aria-label="二维码"><rect width="${S}" height="${S}" fill="#f7efe0"/><path d="${d}" fill="#1b1020"/></svg>`;
+    $('#qr').innerHTML = `<svg viewBox="0 0 ${S} ${S}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${S}" height="${S}" fill="#f7efe0"/><path d="${d}" fill="#1b1020"/></svg>`;
   }
   $('#saveqr').addEventListener('click', () => {
     if (!mods) return;
@@ -229,7 +270,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     const g = c.getContext('2d'); g.fillStyle = '#f7efe0'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#1b1020';
     for (let y = 0; y < mods.n; y++) for (let x = 0; x < mods.n; x++) if (mods.dark(y, x)) g.fillRect((x + mods.pad) * k, (y + mods.pad) * k, k, k);
     const a = document.createElement('a'); a.download = 'christmas-tree-qr.png'; a.href = c.toDataURL('image/png'); a.click();
-    tip('二维码已保存');
+    tip(T.tQr);
   });
   import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm')
     .then(m => { QR = m.default || m; drawQR(link()); })
@@ -245,23 +286,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   const selling = !!(CHECKOUT && CODE_SHA256.length);
   function showCredits() {
     $('#unlock').hidden = !selling || credits > 0;
-    if (selling) { $('#buy').href = CHECKOUT; $('#left').textContent = credits > 0 ? `无水印还剩 ${credits} 次` : ''; }
+    if (selling) { $('#buy').href = CHECKOUT; $('#left').textContent = credits > 0 ? fill(T.left, { n: credits }) : ''; }
   }
   showCredits();
   $('#unlockBtn').addEventListener('click', async () => {
     const v = $('#code').value.trim().toUpperCase();
     if (!v || !crypto.subtle) return;
     const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, '0')).join('');
-    if (used.includes(h)) tip('这个解锁码已经用过了');
-    else if (CODE_SHA256.includes(h)) { used.push(h); credits += PACK; save(); showCredits(); tip(`已解锁：接下来 ${PACK} 个视频不带水印`); }
-    else tip('解锁码不对，再检查一下');
+    if (used.includes(h)) tip(T.tUsed);
+    else if (CODE_SHA256.includes(h)) { used.push(h); credits += PACK; save(); showCredits(); tip(fill(T.tUnlocked, { n: PACK })); }
+    else tip(T.tBadCode);
   });
   const setBar = p => { $('#bar i').style.width = Math.round(p * 100) + '%'; $('#busyp').textContent = Math.round(p * 100) + '%'; };
-  const endBusy = () => { busy = false; $('#busy').hidden = true; $('#exp').disabled = false; $('#exp').textContent = '重新生成'; };
+  const endBusy = () => { busy = false; $('#busy').hidden = true; $('#exp').disabled = false; $('#exp').textContent = T.regen; };
   $('#exp').addEventListener('click', () => {
     if (busy) return; busy = true;
     $('#bar').hidden = false; setBar(0); $('#busy').hidden = false;
-    $('#exp').disabled = true; $('#exp').textContent = '生成中…';
+    $('#exp').disabled = true; $('#exp').textContent = T.generating;
     lastClean = selling && credits > 0;
     frame.contentWindow.postMessage({ type: 'tree-export', watermark: !lastClean, seconds: 20 }, '*');
   });
@@ -269,7 +310,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     if (e.source !== frame.contentWindow) return;
     const m = e.data || {};
     if (m.type === 'tree-export-progress') setBar(m.p);
-    else if (m.type === 'tree-export-error') { endBusy(); $('#bar').hidden = true; tip(m.why === 'nocodec' ? '这个浏览器不支持导出视频，换电脑上的 Chrome 或新版 Safari 试试' : '生成失败了，再试一次'); }
+    else if (m.type === 'tree-export-error') { endBusy(); $('#bar').hidden = true; tip(m.why === 'nocodec' ? T.tNoCodec : T.tFail); }
     else if (m.type === 'tree-export-done') {
       endBusy(); setBar(1);
       if (lastClean) { credits--; save(); showCredits(); }
@@ -278,7 +319,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
       const v = $('#vprev'); v.src = vurl; v.hidden = false; v.play().catch(() => {});
       $('#vdl').href = vurl; $('#vact').hidden = false;
       $('#vshare').hidden = !(navigator.canShare && navigator.canShare({ files: [vfile] }));
-      tip('视频做好了');
+      tip(T.tVid);
     }
   });
   $('#vshare').addEventListener('click', () => navigator.share({ files: [vfile], title: 'Merry Christmas' }).catch(() => {}));
