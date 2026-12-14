@@ -2,149 +2,146 @@
 <html lang="en" data-tree="index.html">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Merry Christmas · tree maker</title>
-<meta name="claude:search" content="A maker page for gifting an animated particle Christmas tree: type who it is for, a short blessing and a signature, pick a colour, and watch the tree update live beside the form. It then gives a link and a QR code to send. Like an e-card or greeting card generator.">
+<meta name="claude:search" content="A maker page for gifting an animated particle Christmas tree: type who it is for, a short blessing and a signature, pick a colour, and watch the tree update live. Two big buttons send a link with a QR code or turn the tree into a vertical video. Like an e-card or greeting card generator.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.3.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ma-shan-zheng@5.3.2/chinese-simplified-400.css">
 <style>
-:root{--bg:#0a0710;--ink:#f5ecdc;--dim:#a99b8d;--gold:#f1c878;--line:#ffffff1f}
+:root{--bg:#0a0710;--panel:#140d1a;--ink:#f5ecdc;--dim:#a99b8d;--gold:#f1c878;--line:#ffffff1f}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.6 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
 button,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);height:100dvh}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);height:100dvh}
 #pv{position:relative;background:#05030a;overflow:hidden}
 #pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#busy{position:absolute;inset:0;display:grid;place-content:center;gap:6px;text-align:center;background:#07040ce6;color:var(--gold);font-size:16px;letter-spacing:.1em}
+#busy{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#07040cd9;color:var(--gold);letter-spacing:.08em}
 #busy[hidden]{display:none}
-#busy span{font:600 40px/1 "Helvetica Neue",Arial,sans-serif}
-aside{overflow:auto;padding:30px clamp(20px,3vw,42px) 44px;border-left:1px solid var(--line);background:radial-gradient(130% 55% at 100% 0,#3a0f2c40,transparent 70%)}
-.eyebrow{margin:0;font:400 30px/1 "Great Vibes",cursive;color:var(--gold);text-shadow:0 0 16px #f1c87866}
-h1{margin:2px 0 6px;font:400 44px/1.15 "Ma Shan Zheng","Kaiti SC","STKaiti",serif;letter-spacing:.06em}
-html.latin h1{font:400 46px/1.1 "Great Vibes",cursive;letter-spacing:0;color:var(--gold);text-shadow:0 0 16px #f1c87866}
+#busy span{font:600 44px/1 "Helvetica Neue",Arial,sans-serif}
+aside{display:flex;flex-direction:column;border-left:1px solid var(--line);background:radial-gradient(130% 50% at 100% 0,#3a0f2c33,transparent 70%)}
+#form{flex:1;overflow:auto;padding:28px clamp(20px,3vw,36px) 24px}
+.eyebrow{margin:0;font:400 26px/1 "Great Vibes",cursive;color:var(--gold);text-shadow:0 0 14px #f1c87866}
+h1{margin:4px 0 18px;font:400 38px/1.15 "Ma Shan Zheng","Kaiti SC","STKaiti",serif;letter-spacing:.05em}
+html.latin h1{font:400 42px/1.1 "Great Vibes",cursive;letter-spacing:0;color:var(--gold);text-shadow:0 0 16px #f1c87866}
 html.latin .eyebrow{display:none}
-html.ja h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:34px;letter-spacing:.04em}
-html.ko h1{font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-size:34px;letter-spacing:0}
-.sub{margin:0 0 8px;color:var(--dim);font-size:14px}
-label{display:block;margin:24px 0 4px;font-size:13px;color:var(--dim);letter-spacing:.06em}
-input,textarea{display:block;width:100%;background:transparent;border:0;border-bottom:1px solid #ffffff38;font-size:17px;padding:8px 0;outline:none;resize:none;transition:border-color .3s;line-height:1.55}
-input::placeholder,textarea::placeholder{color:#ffffff40}
+html.ja h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:30px;letter-spacing:.04em}
+html.ko h1{font-family:"Nanum Myeongjo","AppleMyungjo",serif;font-size:30px;letter-spacing:0}
+.f{margin-bottom:18px}
+label{display:block;margin-bottom:2px;font-size:12px;color:var(--dim);letter-spacing:.06em}
+input,textarea{display:block;width:100%;background:transparent;border:0;border-bottom:1px solid #ffffff38;font-size:17px;padding:7px 0;outline:none;resize:none;line-height:1.5;transition:border-color .3s}
+input::placeholder,textarea::placeholder{color:#ffffff3d}
 input:focus,textarea:focus{border-color:var(--gold)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips button{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #ffffff2e;background:transparent;cursor:pointer;font-size:14px;transition:all .25s}
-.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px #f1c87833 inset}
-.dots{display:flex;gap:6px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #ffffff26;background:transparent;cursor:pointer;font-size:13px;color:var(--dim);transition:all .25s}
+.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.dots{display:flex;gap:2px;margin-left:-8px}
 .dots button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%}
-.dots i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);transition:transform .3s}
-.dots button[aria-pressed=true] i{transform:scale(1.3);box-shadow:0 0 14px var(--c),0 0 0 2px #fff}
+.dots i{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);transition:transform .3s}
+.dots button[aria-pressed=true] i{transform:scale(1.25);box-shadow:0 0 14px var(--c),0 0 0 2px #fff}
 .dots .mix{background:linear-gradient(135deg,#ff4fa3 50%,#22e07c 50%);box-shadow:0 0 10px #ff4fa3}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media (max-width:820px){main{grid-template-columns:1fr;height:auto}#pv{height:58vh;min-height:360px}aside{border-left:0;border-top:1px solid var(--line)}}
+#bar{display:flex;gap:10px;padding:14px clamp(20px,3vw,36px) calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0c0812f2}
+.btn{min-height:50px;padding:0 18px;border-radius:25px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;font-size:16px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:box-shadow .25s,opacity .25s}
+.btn.pri{background:var(--gold);color:#1b1020;box-shadow:0 0 0 #f1c87800;animation:glow 2.8s ease-in-out infinite}
+#bar .btn{flex:1}
+.btn:hover{box-shadow:0 0 20px #f1c87866}
+.btn[disabled]{opacity:.55;cursor:default;animation:none}
+@keyframes glow{50%{box-shadow:0 0 22px #f1c87877}}
+#tip{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:min(88vw,420px);margin:0;padding:9px 16px;border-radius:20px;background:#1d1425f2;border:1px solid var(--line);color:var(--ink);font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:20}
+#tip.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:820px){
+  main{grid-template-columns:1fr;height:auto}
+  #pv{height:54vh;min-height:340px}
+  aside{border-left:0}
+  #form{padding-bottom:110px}
+  #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;backdrop-filter:blur(8px)}
+}
 </style>
 <main>
   <section id="pv" aria-label="preview"><iframe title="Christmas tree preview" allow="camera"></iframe><div id="busy" hidden><b data-i="busy"></b><span id="busyp">0%</span></div></section>
   <aside>
-    <p class="eyebrow">Merry Christmas</p>
-    <h1 data-i="title"></h1>
-    <p class="sub" data-i="sub"></p>
-
-    <label for="name" data-i="name"></label>
-    <input id="name" maxlength="8" data-ph="namePh" autocomplete="off">
-
-    <label for="msg" data-i="msg"></label>
-    <textarea id="msg" rows="3"></textarea>
-    <div class="chips" id="presets"></div>
-
-    <label for="from" data-i="from"></label>
-    <input id="from" maxlength="12" data-ph="fromPh" autocomplete="off">
-
-    <label data-i="color"></label>
-    <div class="dots" id="colors">
-      <button type="button" data-c="mix" aria-label="pink & green" aria-pressed="true"><i class="mix"></i></button>
-      <button type="button" data-c="pink" aria-label="pink" aria-pressed="false"><i style="--c:#ff5fae"></i></button>
-      <button type="button" data-c="gold" aria-label="gold" aria-pressed="false"><i style="--c:#ffc24a"></i></button>
-      <button type="button" data-c="ice" aria-label="ice blue" aria-pressed="false"><i style="--c:#6cc6ff"></i></button>
-      <button type="button" data-c="green" aria-label="green" aria-pressed="false"><i style="--c:#3df09a"></i></button>
-    </div>
-
-    <div id="fontRow" hidden>
-      <label data-i="zhFont"></label>
-      <div class="chips" id="fonts">
-        <button type="button" data-f="brush" aria-pressed="true" data-i="fBrush"></button>
-        <button type="button" data-f="xing" aria-pressed="false" data-i="fXing"></button>
-        <button type="button" data-f="cao" aria-pressed="false" data-i="fCao"></button>
-        <button type="button" data-f="long" aria-pressed="false" data-i="fLong"></button>
+    <div id="form">
+      <p class="eyebrow">Merry Christmas</p>
+      <h1 data-i="title"></h1>
+      <div class="f"><label for="name" data-i="name"></label><input id="name" maxlength="8" data-ph="namePh" autocomplete="off"></div>
+      <div class="f"><label for="msg" data-i="msg"></label><textarea id="msg" rows="2"></textarea><div class="chips" id="presets"></div></div>
+      <div class="f"><label for="from" data-i="from"></label><input id="from" maxlength="12" data-ph="fromPh" autocomplete="off"></div>
+      <div class="f">
+        <label data-i="color"></label>
+        <div class="dots" id="colors">
+          <button type="button" data-c="mix" aria-label="pink & green" aria-pressed="true"><i class="mix"></i></button>
+          <button type="button" data-c="pink" aria-label="pink" aria-pressed="false"><i style="--c:#ff5fae"></i></button>
+          <button type="button" data-c="gold" aria-label="gold" aria-pressed="false"><i style="--c:#ffc24a"></i></button>
+          <button type="button" data-c="ice" aria-label="ice blue" aria-pressed="false"><i style="--c:#6cc6ff"></i></button>
+          <button type="button" data-c="green" aria-label="green" aria-pressed="false"><i style="--c:#3df09a"></i></button>
+        </div>
+        <div class="chips" id="fonts" hidden>
+          <button type="button" data-f="brush" aria-pressed="true" data-i="fBrush"></button>
+          <button type="button" data-f="xing" aria-pressed="false" data-i="fXing"></button>
+          <button type="button" data-f="cao" aria-pressed="false" data-i="fCao"></button>
+          <button type="button" data-f="long" aria-pressed="false" data-i="fLong"></button>
+        </div>
       </div>
+    </div>
+    <div id="bar">
+      <button type="button" class="btn pri" id="sendBtn" data-i="send"></button>
+      <button type="button" class="btn" id="exp" data-i="gen"></button>
     </div>
   </aside>
 </main>
 
 <style>
-#out{margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
-#url{margin:0 0 14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);overflow-wrap:anywhere}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;transition:all .25s}
-.btn.pri{background:var(--gold);color:#1b1020;font-weight:600}
-.btn:hover{box-shadow:0 0 18px #f1c87855}
-#qrwrap{display:flex;gap:16px;align-items:center;margin-top:22px}
-#qr{width:132px;flex:none}
-#qr svg{display:block;width:100%;height:auto;border-radius:10px}
-#qrwrap p{margin:0 0 10px;color:var(--dim);font-size:13px}
-#tip{color:var(--gold);font-size:13px;min-height:1.6em;margin:8px 0 0}
+dialog{border:0;padding:0;background:transparent;color:var(--ink);width:min(420px,94vw);max-height:92dvh}
+dialog::backdrop{background:#05030ab8;backdrop-filter:blur(4px)}
+.sheet{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 22px 22px;box-shadow:0 24px 70px #000b;text-align:center;overflow:auto;max-height:92dvh}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--dim);font-size:26px;line-height:1;cursor:pointer;border-radius:50%}
+#qr{width:200px;margin:4px auto 12px}
+#qr svg{display:block;width:100%;height:auto;border-radius:12px}
+#url{margin:0 0 16px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .row{display:flex;gap:10px;margin-top:10px}
+.sheet .row .btn{flex:1}
+.sheet .sm{min-height:44px;font-size:14px;font-weight:500;border-color:#ffffff33;color:var(--ink)}
+#vprev{display:block;width:min(220px,52vw);aspect-ratio:9/16;margin:0 auto 6px;border-radius:12px;background:#000}
+#unlock{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#unlock input{flex:1 1 120px;font-size:16px;text-align:center}
+#left{margin:10px 0 0;font-size:13px;color:var(--dim)}
+@media (max-width:820px){dialog{width:100vw;max-width:100vw;margin:auto 0 0}.sheet{border-radius:20px 20px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
 </style>
-<section id="out" aria-label="send">
-  <p id="url"></p>
-  <div class="row">
-    <button type="button" class="btn pri" id="copy" data-i="copy"></button>
-    <button type="button" class="btn" id="share" hidden data-i="share"></button>
-    <a class="btn" id="open" target="_blank" rel="noopener" data-i="open"></a>
-  </div>
-  <p id="tip" role="status"></p>
-  <div id="qrwrap">
+<dialog id="sendDlg" aria-labelledby="sendT">
+  <div class="sheet">
+    <button type="button" class="x" data-close aria-label="close">×</button>
     <div id="qr"></div>
-    <div><p data-i="qrNote"></p><button type="button" class="btn" id="saveqr" data-i="saveQr"></button></div>
+    <p id="url"></p>
+    <div class="row"><button type="button" class="btn pri" id="copy" data-i="copy"></button><button type="button" class="btn" id="share" hidden data-i="share"></button></div>
+    <div class="row"><button type="button" class="btn sm" id="saveqr" data-i="saveQr"></button><a class="btn sm" id="open" target="_blank" rel="noopener" data-i="open"></a></div>
+    <span id="sendT" hidden data-i="send"></span>
   </div>
-</section>
-
-<style>
-#vid{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
-#vid h2{margin:0 0 4px;font-size:17px;font-weight:600}
-#vid .note{margin:0 0 14px;color:var(--dim);font-size:13px}
-#bar{height:4px;border-radius:2px;background:#ffffff1a;overflow:hidden;margin:14px 0}
-#bar i{display:block;height:100%;width:0;background:var(--gold);box-shadow:0 0 10px var(--gold);transition:width .2s}
-#vprev{display:block;width:150px;aspect-ratio:9/16;border-radius:10px;background:#000;margin:14px 0}
-#unlock{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#unlock input{flex:1 1 140px;font-size:16px}
-.btn[disabled]{opacity:.5;cursor:default}
-</style>
-<section id="vid" aria-label="video">
-  <h2 data-i="vidH"></h2>
-  <p class="note" data-i="vidNote"></p>
-  <button type="button" class="btn pri" id="exp" data-i="gen"></button> <span id="left" class="note"></span>
-  <div id="unlock" hidden>
-    <a class="btn" id="buy" target="_blank" rel="noopener" data-i="removeWm"></a>
-    <input id="code" data-ph="codePh" autocomplete="off">
-    <button type="button" class="btn" id="unlockBtn" data-i="unlock"></button>
+</dialog>
+<dialog id="vidDlg" aria-labelledby="vidT">
+  <div class="sheet">
+    <button type="button" class="x" data-close aria-label="close">×</button>
+    <video id="vprev" playsinline muted loop controls></video>
+    <div class="row"><a class="btn pri" id="vdl" download="christmas-tree.mp4" data-i="dl"></a><button type="button" class="btn" id="vshare" hidden data-i="saveShare"></button></div>
+    <p id="left"></p>
+    <div id="unlock" hidden>
+      <a class="btn sm" id="buy" target="_blank" rel="noopener" data-i="removeWm"></a>
+      <input id="code" data-ph="codePh" autocomplete="off">
+      <button type="button" class="btn sm" id="unlockBtn" data-i="unlock"></button>
+    </div>
+    <span id="vidT" hidden data-i="vidH"></span>
   </div>
-  <div id="bar" hidden><i></i></div>
-  <video id="vprev" playsinline muted loop controls hidden></video>
-  <div class="row" id="vact" hidden>
-    <a class="btn pri" id="vdl" download="christmas-tree.mp4" data-i="dl"></a>
-    <button type="button" class="btn" id="vshare" hidden data-i="saveShare"></button>
-  </div>
-</section>
+</dialog>
+<p id="tip" role="status"></p>
 
 <script type="module">
 {
   const $ = s => document.querySelector(s);
-  // move the send section into the side panel (kept separate above so the page draws top to bottom)
-  $('aside').appendChild($('#out')); $('aside').appendChild($('#vid'));
-
   // ---- language: follows the phone / browser, ?lang= overrides ----
   const LANGS = ['zh', 'zh-Hant', 'en', 'it', 'es', 'fr', 'de', 'pt', 'ja', 'ko'];
   const LANG = (() => {
@@ -182,6 +179,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     ko: ['크리스마스 트리를 선물하세요', '이름과 한마디를 적으면 트리가 바로 바뀌어요.', '받는 사람', '예: 지민', '메시지 (최대 3줄)', '보내는 사람', '내 이름 (선택)', '색상', '중국어 글꼴', '붓글씨', '행서', '초서', '손글씨', '링크 복사', '공유', '열어 보기', '코드를 스캔하거나 링크를 열면 첫 불꽃놀이부터 재생돼요.', 'QR 코드 저장', '영상으로 만들기', '세로 1080×1920, 20초, SNS에 바로 올릴 수 있어요. 내 기기에서 만들어지고 업로드되지 않아요.', '영상 만들기', '다시 만들기', '만드는 중…', '영상을 만드는 중', '워터마크 없애기', '잠금 해제 코드', '해제', '영상 다운로드', '저장 / 공유', '링크를 복사했어요. 보내 보세요', '링크를 선택했어요. Ctrl+C 또는 길게 눌러 복사하세요', 'QR 코드를 저장했어요', '영상이 준비됐어요', '문제가 생겼어요. 다시 시도해 주세요', '이 브라우저는 영상을 내보낼 수 없어요. 컴퓨터의 Chrome이나 최신 Safari를 써 보세요', '코드가 맞지 않아요', '이미 사용된 코드예요', '해제됐어요: 다음 {n}개 영상은 워터마크가 없어요', '워터마크 없는 영상 {n}개 남음', '{name}에게 보내는 크리스마스 트리', '당신에게 보내는 크리스마스 트리'],
   };
   const T = Object.fromEntries(K.map((k, i) => [k, (L10N[LANG] || L10N.en)[i]]));
+  T.send = { zh: '发送链接', 'zh-Hant': '傳送連結', en: 'Send link', it: 'Invia link', es: 'Enviar enlace', fr: 'Envoyer le lien', de: 'Link senden', pt: 'Enviar link', ja: 'リンクを送る', ko: '링크 보내기' }[LANG] || 'Send link';
   const fill = (str, o) => str.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
   document.documentElement.lang = LANG;
   document.documentElement.classList.add(LANG.startsWith('zh') ? 'zh' : LANG === 'ja' ? 'ja' : LANG === 'ko' ? 'ko' : 'latin');
@@ -192,9 +190,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   $('#presets').innerHTML = PRE.map((k, i) => `<button type="button" data-p="${k}" aria-pressed="${i === 0}">${NATIVE[k]}</button>`).join('');
   const TREE = document.documentElement.dataset.tree || 'index.html';
   const PUBLIC = 'https://xuyihao061-web.github.io/christmas-tree/template/';
-  const base = location.hostname.endsWith('github.io') ? new URL('./', location.href).href : PUBLIC;
+  // links point at this site when it is hosted; inside a preview (or a local file) they point at the public copy
+  const hosted = /^https?:$/.test(location.protocol) && !/claude|anthropic/.test(location.hostname) && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+  const base = hosted ? new URL('./', location.href).href : PUBLIC;
   const st = { name: '', msg: DEF[LANG] || DEF.en, from: '', c: 'mix', font: 'brush' };
-  const cjk = t => /[\u3400-\u9fff]/.test(t) && !/[\u3040-\u30ff\uac00-\ud7af]/.test(t);
+  const cjk = t => /[㐀-鿿]/.test(t) && !/[぀-ヿ가-힯]/.test(t);
   const lines = () => st.msg.split('\n').map(s => s.trim().slice(0, 40)).filter(Boolean).slice(0, 3).join('|');
   function params() {
     const p = new URLSearchParams(), m = lines();
@@ -205,21 +205,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     if (st.font !== 'brush' && cjk(st.name + st.from + m)) p.set('font', st.font);
     return p;
   }
-  const link = () => { const q = params().toString(); return base + (q ? '?' + q : ''); };
+  const link = () => base + '?' + params().toString();
 
+  // live preview
   const frame = $('#pv iframe');
-  frame.src = TREE + '?embed&skip' + (params().toString() ? '&' + params() : '');
-  let timer = 0;
+  frame.src = TREE + '?embed&skip&' + params();
   const send = () => frame.contentWindow?.postMessage({ type: 'tree-config', name: st.name, msg: lines(), from: st.from, c: st.c, font: st.font }, '*');
   frame.addEventListener('load', () => setTimeout(send, 300));
+  let timer = 0;
   function update() {
-    const L = link();
-    $('#url').textContent = decodeURIComponent(L.replace(/\+/g, '%20'));
-    $('#open').href = L;
-    $('#fontRow').hidden = !cjk(st.name + st.from + lines());
-    clearTimeout(timer);
-    timer = setTimeout(send, 380);
-    drawQR(L);
+    $('#fonts').hidden = !cjk(st.name + st.from + lines());
+    clearTimeout(timer); timer = setTimeout(send, 380);
+    $('#exp').dataset.ready = '0';            // any change means the next tap makes a new video
   }
 
   // fields
@@ -229,7 +226,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   $('#from').addEventListener('input', e => { st.from = e.target.value; update(); });
   msgEl.addEventListener('input', () => {
     const v = msgEl.value.split('\n');
-    if (v.length > 3) { msgEl.value = v.slice(0, 3).join('\n'); }
+    if (v.length > 3) msgEl.value = v.slice(0, 3).join('\n');
     st.msg = msgEl.value;
     document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', DEF[b.dataset.p] === st.msg));
     update();
@@ -242,18 +239,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   pick('#colors', 'c', c => { st.c = c; });
   pick('#fonts', 'f', f => { st.font = f; });
 
-  // send
-  const tip = m => { $('#tip').textContent = m; clearTimeout(tip.t); tip.t = setTimeout(() => $('#tip').textContent = '', 2600); };
-  $('#copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(link()); tip(T.tCopied); }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('#url')); getSelection().removeAllRanges(); getSelection().addRange(r); tip(T.tSelect); }
-  });
-  if (navigator.share) {
-    $('#share').hidden = false;
-    $('#share').addEventListener('click', () => navigator.share({ title: 'Merry Christmas', text: st.name ? fill(T.shareName, { name: st.name }) : T.shareAny, url: link() }).catch(() => {}));
-  }
+  // small toast
+  const tip = m => { const t = $('#tip'); t.textContent = m; t.classList.add('on'); clearTimeout(tip.t); tip.t = setTimeout(() => t.classList.remove('on'), 2600); };
 
-  // QR code (dark modules on a cream card so every scanner reads it)
+  // dialogs
+  const open = d => { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+  document.querySelectorAll('dialog').forEach(d => {
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  });
+
+  // send: QR + link
   let QR = null, mods = null;
   function drawQR(text) {
     if (!QR) return;
@@ -264,6 +259,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + pad} ${y + pad}h1v1h-1z`;
     $('#qr').innerHTML = `<svg viewBox="0 0 ${S} ${S}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${S}" height="${S}" fill="#f7efe0"/><path d="${d}" fill="#1b1020"/></svg>`;
   }
+  import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm').then(m => { QR = m.default || m; }).catch(() => {});
+  $('#sendBtn').addEventListener('click', () => {
+    const L = link();
+    $('#url').textContent = decodeURIComponent(L.replace(/\+/g, '%20'));
+    $('#open').href = L;
+    drawQR(L);
+    $('#saveqr').hidden = !QR;
+    open($('#sendDlg'));
+  });
+  $('#copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link()); tip(T.tCopied); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('#url')); getSelection().removeAllRanges(); getSelection().addRange(r); tip(T.tSelect); }
+  });
+  if (navigator.share) {
+    $('#share').hidden = false;
+    $('#share').addEventListener('click', () => navigator.share({ title: 'Merry Christmas', text: st.name ? fill(T.shareName, { name: st.name }) : T.shareAny, url: link() }).catch(() => {}));
+  }
   $('#saveqr').addEventListener('click', () => {
     if (!mods) return;
     const k = 16, c = document.createElement('canvas'); c.width = c.height = mods.S * k;
@@ -272,12 +284,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     const a = document.createElement('a'); a.download = 'christmas-tree-qr.png'; a.href = c.toDataURL('image/png'); a.click();
     tip(T.tQr);
   });
-  import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm')
-    .then(m => { QR = m.default || m; drawQR(link()); })
-    .catch(() => { $('#qrwrap').hidden = true; });
 
-  // video export: the preview frame renders the intro frame by frame and sends back an MP4
-  const CHECKOUT = '';          // payment link (Lemon Squeezy / Gumroad / 面包多) — when set with codes below, the unlock row appears
+  // video: the preview frame renders the intro frame by frame and sends back an MP4
+  const CHECKOUT = '';          // payment link (Lemon Squeezy / Gumroad) — when set with codes below, the unlock row appears
   const CODE_SHA256 = [];       // sha-256 (hex) of unlock codes, upper-cased before hashing
   const PACK = 3;               // one code = this many videos without the watermark
   let credits = 0, used = [], busy = false, vurl = null, vfile = null, lastClean = false;
@@ -286,7 +295,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   const selling = !!(CHECKOUT && CODE_SHA256.length);
   function showCredits() {
     $('#unlock').hidden = !selling || credits > 0;
-    if (selling) { $('#buy').href = CHECKOUT; $('#left').textContent = credits > 0 ? fill(T.left, { n: credits }) : ''; }
+    $('#buy').href = CHECKOUT || '#';
+    $('#left').textContent = selling && credits > 0 ? fill(T.left, { n: credits }) : '';
   }
   showCredits();
   $('#unlockBtn').addEventListener('click', async () => {
@@ -297,29 +307,30 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
     else if (CODE_SHA256.includes(h)) { used.push(h); credits += PACK; save(); showCredits(); tip(fill(T.tUnlocked, { n: PACK })); }
     else tip(T.tBadCode);
   });
-  const setBar = p => { $('#bar i').style.width = Math.round(p * 100) + '%'; $('#busyp').textContent = Math.round(p * 100) + '%'; };
-  const endBusy = () => { busy = false; $('#busy').hidden = true; $('#exp').disabled = false; $('#exp').textContent = T.regen; };
-  $('#exp').addEventListener('click', () => {
-    if (busy) return; busy = true;
-    $('#bar').hidden = false; setBar(0); $('#busy').hidden = false;
-    $('#exp').disabled = true; $('#exp').textContent = T.generating;
+  const expBtn = $('#exp');
+  const setPct = p => { const v = Math.round(p * 100) + '%'; $('#busyp').textContent = v; expBtn.textContent = T.generating.replace('…', '') + ' ' + v; };
+  const endBusy = () => { busy = false; $('#busy').hidden = true; expBtn.disabled = false; expBtn.textContent = T.gen; };
+  expBtn.addEventListener('click', () => {
+    if (busy) return;
+    if (vurl && !$('#vidDlg').open && expBtn.dataset.ready === '1') { open($('#vidDlg')); return; }
+    busy = true; setPct(0); $('#busy').hidden = false; expBtn.disabled = true;
     lastClean = selling && credits > 0;
     frame.contentWindow.postMessage({ type: 'tree-export', watermark: !lastClean, seconds: 20 }, '*');
   });
   addEventListener('message', e => {
     if (e.source !== frame.contentWindow) return;
     const m = e.data || {};
-    if (m.type === 'tree-export-progress') setBar(m.p);
-    else if (m.type === 'tree-export-error') { endBusy(); $('#bar').hidden = true; tip(m.why === 'nocodec' ? T.tNoCodec : T.tFail); }
+    if (m.type === 'tree-export-progress') setPct(m.p);
+    else if (m.type === 'tree-export-error') { endBusy(); tip(m.why === 'nocodec' ? T.tNoCodec : T.tFail); }
     else if (m.type === 'tree-export-done') {
-      endBusy(); setBar(1);
+      endBusy(); expBtn.dataset.ready = '1';
       if (lastClean) { credits--; save(); showCredits(); }
       if (vurl) URL.revokeObjectURL(vurl);
       vurl = URL.createObjectURL(m.blob); vfile = new File([m.blob], 'christmas-tree.mp4', { type: 'video/mp4' });
-      const v = $('#vprev'); v.src = vurl; v.hidden = false; v.play().catch(() => {});
-      $('#vdl').href = vurl; $('#vact').hidden = false;
+      const v = $('#vprev'); v.src = vurl;
+      $('#vdl').href = vurl;
       $('#vshare').hidden = !(navigator.canShare && navigator.canShare({ files: [vfile] }));
-      tip(T.tVid);
+      open($('#vidDlg')); v.play().catch(() => {});
     }
   });
   $('#vshare').addEventListener('click', () => navigator.share({ files: [vfile], title: 'Merry Christmas' }).catch(() => {}));
